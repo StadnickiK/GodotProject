@@ -47,4 +47,12 @@ public static class GlobalStatNames
 
     public const string AvoidanceColor = "Avoidance";
 
+    public const string Reload = "Reload";
+
+    public const string HorizontalGuidance = "Horizontal Guidance";
+
+    public const string VerticalGuidance = "Vertical Guidance";
+
+    public const string Spread = "Spread";
+
 }

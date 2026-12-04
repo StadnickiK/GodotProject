@@ -39,10 +39,9 @@ public partial class PhysicsPlacementState : State<IMovable>
         // Optionally: play a walking or moving animation.
     }
 
-    public override State<IMovable> ProcessState(double delta)
+    public override Type ProcessState(double delta)
     {
-
-        return this;
+        return GetType();
     }
 
 }

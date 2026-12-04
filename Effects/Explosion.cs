@@ -7,6 +7,9 @@ public partial class Explosion : GpuParticles3D, ISavingNode
     [Export]
     public float SizeMultiplier { get; set; } = 1;
 
+    public Node GetAsNode {get; set; }
+
+
     public event Node3DPool.SaveNodeEventHandler SaveNode;
 
     ParticleProcessMaterial particleProcessMaterial;
@@ -34,10 +37,7 @@ public partial class Explosion : GpuParticles3D, ISavingNode
         DrawPass1 = sphereMesh;
     }
 
-    public void BeforeSave()
-    {
-        
-    }
+
 
     public void InvokeSaveNode()
     {
@@ -49,4 +49,16 @@ public partial class Explosion : GpuParticles3D, ISavingNode
     {
         QueueFree();
     }
+
+    public void BeforeSave()
+    {
+        Hide();
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Disabled);   
+    }
+
+    public void BeforeRent()
+    {
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Inherit);
+    }
+
 }

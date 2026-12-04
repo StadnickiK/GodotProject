@@ -117,7 +117,7 @@ public partial class VisionComponent : Area3D, IUpdateStat
         switch (stat.Name)
         {
             case GlobalStatNames.VisionRange:
-                UpdateVisionRange(stat.CurrentValue);
+                UpdateVisionRange((float)stat.GetValue());
                 break;
         }
     }

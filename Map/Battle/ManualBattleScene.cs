@@ -35,6 +35,8 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
 
     BattleUi battleUi;
 
+    IWorld World;
+
     List<Action> SelectUnitActions = new List<Action>();
 
     public SpaceBattle SpaceBattle { get; set; }
@@ -84,7 +86,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
 
     int EnemyModels = 0;
 
-    public void ClearCombat()
+    public void ClearScene()
     {
         BoxSelectController?.SetProcessInput(false);
         SpaceBattle.Combatants.Clear();
@@ -112,6 +114,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
 
     public void EndCombat()
     {
+        World.Ground.Show();
         DisconnectInputEvent(BattleZone, WCC.OnGroundInputCallable);
         if (LocalUnitModels.Count > 0)
         {
@@ -119,7 +122,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
             SpaceBattle.UpdateStats(Models.Values.ToList(), SpaceBattle.GetUnitsList());
         } 
         SpaceBattle.AcceptResult();
-        ClearCombat();
+        ClearScene();
     }
 
     public void ResetCombat()
@@ -134,6 +137,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
         SpaceBattle.Rand = world.Rand;
         UnitFactory.Data = world.Data;
         UnitFactory.WorldCursorControl = WCC =  world.WCC;
+        World = world;
         unitDragHandler.WorldCursorControl = WCC;
         BoxSelectController.unitDragHandler = unitDragHandler;
     }
@@ -168,6 +172,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
     public void UpdateBattle(BattlefieldSettings settings = null)
     {
         Show();
+        World?.Ground.Hide();
         BoxSelectController?.SetProcessInput(true);
         AttackZone.Show();
         DefendZone.Show();
@@ -271,7 +276,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
                 var unit3D = UnitFactory.CreateUnit(this, Vector3.Zero, army.Controller, unit);
                 unit3D.Name = unit.UnitName + " " + units.Count;
                 CheckUnitSize(unit3D.GetUnitSize());
-                CheckVisionRange(unit3D.StatManager.GetStat("Vision Range").CurrentValue);
+                CheckVisionRange(unit3D.StatManager.GetStat<float>("Vision Range").CurrentValue);
                 if (army.Controller.IsLocal)
                 {
                     LocalUnits.Add(unit);
@@ -307,7 +312,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
     public override void _Ready()
     {
         GetNodes();
-        BoxSelectController.LocalUnits = LocalUnitModels;
+        BoxSelectController.LocalUnits = UnitFactory.ActiveUnits;
         BoxSelectController?.SetProcessInput(false);
         battleUi.Fight.ButtonUp += _on_Fight;
         UnitFactory.ProjectileFactory = ProjectileFactory;
@@ -444,7 +449,7 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
         EndBattle?.Invoke();
     }
 
-    void _on_Death(Node node)
+    void _on_Death(ISavingNode node)
     {
         if (node is ICardIndex unit)
         {
@@ -496,4 +501,5 @@ public partial class ManualBattleScene : Node3D, IProjectileFactory, IGameScene
             if(item.GetAsNode.GetParent() == null) world.GetAsNode.AddChild(item.GetAsNode);
         }
     }
+
 }

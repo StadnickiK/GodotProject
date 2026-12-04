@@ -19,7 +19,7 @@ public partial class DeathController : Node3D, IUpdateStat
         switch (stat.Name)
         {
             case GlobalStatNames.Health:
-                if (stat.CurrentValue <= 0)
+                if ((float)stat.GetValue() <= 0)
                     savingNode.InvokeSaveNode();
                 break;
         }

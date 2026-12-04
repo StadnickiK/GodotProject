@@ -10,9 +10,8 @@ public interface IProjectile : INode, ISavingNode
     public IDamagable Source { get; set; }
 
     public CollisionObject3D CollisionObject3D { get; set; }
-    public void Shoot(Vector3 from, Vector3 to, Vector3 direction);
 
-    public void Shoot(Vector3 from, ITargetable to, Vector3 direction);
+    public void Shoot(Vector3 from, ITargetable to, Vector3 direction, Vector3 Spread);
 
     public void Show();
 

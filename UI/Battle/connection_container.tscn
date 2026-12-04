@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dve6acrq1eo58"]
+
+[ext_resource type="Script" uid="uid://bi1xrrrq61nw6" path="res://UI/Battle/ConnectionContainer.cs" id="1_rvpjf"]
+
+[node name="ConnectionContainer" type="VBoxContainer" unique_id=1643103223]
+script = ExtResource("1_rvpjf")
+
+[node name="DisplayNameContainer" type="HBoxContainer" parent="." unique_id=373258972]
+layout_mode = 2
+
+[node name="DisplayName" type="Label" parent="DisplayNameContainer" unique_id=125296263]
+layout_mode = 2
+text = "Display Name: "
+
+[node name="DisplayNameEdit" type="LineEdit" parent="DisplayNameContainer" unique_id=824631539]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/minimum_character_width = 9
+placeholder_text = "Display Name"
+alignment = 1
+max_length = 16
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=461472067]
+layout_mode = 2
+
+[node name="Host adress" type="Label" parent="HBoxContainer" unique_id=788463585]
+layout_mode = 2
+text = "Host address"
+
+[node name="HostLineEdit" type="LineEdit" parent="HBoxContainer" unique_id=1764641919]
+layout_mode = 2
+theme_override_constants/minimum_character_width = 9
+placeholder_text = "127.0.0.1"
+alignment = 1
+
+[node name="Label3" type="Label" parent="HBoxContainer" unique_id=1894256679]
+layout_mode = 2
+text = "Port:"
+
+[node name="PortLineEdit" type="SpinBox" parent="HBoxContainer" unique_id=1438545705]
+layout_mode = 2
+min_value = 1.0
+max_value = 10000.0
+value = 7000.0
+
+[node name="JoinButton" type="Button" parent="." unique_id=151707962]
+layout_mode = 2
+text = "Join LAN game"
+
+[connection signal="button_up" from="JoinButton" to="." method="_on_join_button_button_up"]

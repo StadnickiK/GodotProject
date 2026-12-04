@@ -7,8 +7,6 @@ public partial class Select : Node
 
     SelectManager<ISelection> selectManager;
 
-    Vector3 _destination;
-
     public delegate void MoveToPosEventHandler(Vector3 pos);
 
     public event MoveToPosEventHandler OnMove;
@@ -21,7 +19,7 @@ public partial class Select : Node
 
     public event ClearTargetEventHandler OnClear;
     
-    public bool HasMany { get => selectManager.SelectedUnits.Count > 1; }
+    public bool HasManySelected { get => selectManager.SelectedUnits.Count > 1; }
 
     public HashSet<ISelection> SelectedUnits { get { return selectManager.SelectedUnits;} }
 
@@ -37,18 +35,31 @@ public partial class Select : Node
 
     public void MoveToPosition(Vector3 destination)
     {
-        if (!HasMany)
+        // if (!HasManySelected)
+        // {
+        //     OnMove?.Invoke(destination);
+        // }
+        // else
+        // {
+        //     var formationCenter = CalculateFormationCenter();
+        //     foreach (var unit in selectManager.SelectedUnits)
+        //     {
+        //         unit.MoveToPosition(destination + (unit.GlobalPosition - formationCenter));
+        //     }
+        // }
+        var formationCenter = CalculateFormationCenter();
+        OnMove?.Invoke(destination);
+    }
+
+    public void AddTarget(Vector3 destination)
+    {
+        var formationCenter = CalculateFormationCenter();
+        foreach (var unit in selectManager.SelectedUnits)
         {
-            _destination = destination;
-            OnMove?.Invoke(destination);
-        }
-        else
-        {
-            var formationCenter = CalculateFormationCenter();
-            foreach (var unit in selectManager.SelectedUnits)
-            {
+            if(unit.OrderQueue.HasTarget)
+                unit.OrderQueue.AddTarget(destination + (unit.GlobalPosition - formationCenter));
+            else
                 unit.MoveToPosition(destination + (unit.GlobalPosition - formationCenter));
-            }
         }
     }
 
@@ -120,7 +131,7 @@ public partial class Select : Node
         AddSelectEffect();
     }
 
-    public void AddTarget(INode3D target){
+    public void SelectTarget(INode3D target){
         var t = new OrderQueue.Target(target.GlobalPosition,target);
         OnTarget?.Invoke(t);
     }

@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Text;
 
 public partial class OrderQueue : Node
 {
@@ -11,6 +12,21 @@ public partial class OrderQueue : Node
         public Vector3 Point { get; set; }
 
         public INode3D TargetNode { get; set; }
+
+        StringBuilder _stringBuilder = new();
+
+        public override string ToString()
+        {
+            _stringBuilder.Clear();
+            _stringBuilder.AppendLine(base.ToString());
+            _stringBuilder.AppendLine($"Point: {Point}");
+            _stringBuilder.AppendLine(
+                TargetNode == null
+                    ? "TargetNode: null"
+                    : $"TargetNode: {TargetNode.Name} {TargetNode.Position}");
+            return _stringBuilder.ToString();
+        }
+
     }  
 
     public Target currentTarget;  
@@ -54,6 +70,10 @@ public partial class OrderQueue : Node
         }else{
             _targets.Push(Target);
         }
+    }
+
+    public void AddTarget(Vector3 Target){
+        AddTarget(new Target(Target));
     }
 
     public void NextTarget(){

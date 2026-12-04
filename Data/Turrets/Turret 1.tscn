@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://cqp7jc5alt3kc" path="res://Data/TurretModel.cs" id="1_rfqkg"]
 [ext_resource type="Script" uid="uid://eimwejbwyv6h" path="res://Units/Stats/StatManager.cs" id="2_k7nsf"]
-[ext_resource type="Script" uid="uid://bswyek1kebi3l" path="res://Units/Stats/StatT.cs" id="3_va2xl"]
+[ext_resource type="Script" uid="uid://cyxsxblffgq8c" path="res://Units/Stats/FloatStat.cs" id="3_7osaf"]
+[ext_resource type="Script" uid="uid://bsvknxwvgxsuh" path="res://Units/Stats/Vector2Stat.cs" id="4_7osaf"]
 
 [node name="Turret 1" type="Node" unique_id=1213051871]
 script = ExtResource("1_rfqkg")
@@ -12,28 +13,43 @@ Projectiles = Array[String](["Laser"])
 script = ExtResource("2_k7nsf")
 
 [node name="Attack" type="Node" parent="StatManager" unique_id=246541572]
-script = ExtResource("3_va2xl")
-_baseValue = 10.0
+script = ExtResource("3_7osaf")
+BaseValue = 5.0
 
 [node name="Defence" type="Node" parent="StatManager" unique_id=626211182]
-script = ExtResource("3_va2xl")
-_baseValue = 5.0
+script = ExtResource("3_7osaf")
+BaseValue = 5.0
 
 [node name="Health" type="Node" parent="StatManager" unique_id=1293300069]
-script = ExtResource("3_va2xl")
-_baseValue = 50.0
+script = ExtResource("3_7osaf")
+BaseValue = 50.0
 
 [node name="Shield" type="Node" parent="StatManager" unique_id=465711067]
-script = ExtResource("3_va2xl")
+script = ExtResource("3_7osaf")
 
 [node name="Range" type="Node" parent="StatManager" unique_id=1881770190]
-script = ExtResource("3_va2xl")
-_baseValue = 50.0
+script = ExtResource("3_7osaf")
+BaseValue = 50.0
 
 [node name="Rotation Speed" type="Node" parent="StatManager" unique_id=571873010]
-script = ExtResource("3_va2xl")
-_baseValue = 3.0
+script = ExtResource("3_7osaf")
+BaseValue = 3.0
+
+[node name="Reload" type="Node" parent="StatManager" unique_id=898694108]
+script = ExtResource("3_7osaf")
+BaseValue = 5.0
+
+[node name="Horizontal Guidance" type="Node" parent="StatManager" unique_id=118334052]
+script = ExtResource("4_7osaf")
+BaseValue = Vector2(270, -270)
+Visibility = 0
+
+[node name="Vertical Guidance" type="Node" parent="StatManager" unique_id=164973394]
+script = ExtResource("4_7osaf")
+BaseValue = Vector2(30, -30)
+Visibility = 0
 
 [node name="Rotation Tolerance" type="Node" parent="StatManager" unique_id=1754028425]
-script = ExtResource("3_va2xl")
-_baseValue = 0.01
+script = ExtResource("3_7osaf")
+BaseValue = 0.02
+Visibility = 0

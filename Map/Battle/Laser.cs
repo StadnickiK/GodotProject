@@ -16,6 +16,8 @@ public partial class Laser : RayCast3D, IProjectile
     [Export]
     float range = 100f;
 
+    uint SavedMask = 0;
+
     [Export]
     public double Duration { get; set; } = 0.3;
 
@@ -46,6 +48,8 @@ public partial class Laser : RayCast3D, IProjectile
     public float ProjectileRadius { get => _projectileRadius; set { _projectileRadius = value; UpdateRadius(value); } }
 
     public float Range { get => range; set { range = value; UpdateRange(value); } }
+
+    public Vector3 HalfRange { get; set; }
 
     public Node GetAsNode { get {return this; }}
 
@@ -85,21 +89,13 @@ public partial class Laser : RayCast3D, IProjectile
     void UpdateRange(float range)
     {
         TargetPosition = new Vector3(0, 0, -range);
+        HalfRange = new Vector3(0, 0, -Range / 2);
     }
 
     void UpdateRadius(float radius)
     {
         cylinderMesh.TopRadius = radius;
         cylinderMesh.BottomRadius = radius;
-    }
-
-    public void Shoot(Vector3 from, Vector3 to, Vector3 direction)
-    {
-        time = 0;
-        DmgInstances = 0;
-        GlobalPosition = from;
-        LookAt(to);
-        Show();
     }
 
     public void Shoot(Vector3 to)
@@ -117,23 +113,26 @@ public partial class Laser : RayCast3D, IProjectile
             ForceRaycastUpdate();
             if (IsColliding())
             {
+
                 UpdateProjectile();
             }
             else
             {
-                meshInstance3D.Position = new Vector3(0, 0, -Range / 2);
+                meshInstance3D.Position = HalfRange;
                 UpdateHeight(Range);
             }
             time += delta;
         }
         else
         {
-            if (IsColliding())
-                if (GetCollider() is IDamagable damagable && DmgInstances < MaxDmgInstances)
+            if (IsColliding()){
+                var collider = GetCollider();
+                if (collider is IDamagable damagable && DmgInstances < MaxDmgInstances)
                 {
                     Damage?.Invoke(Source, damagable);
                     DmgInstances++;
                 }
+            }
             
             InvokeSaveNode();
         }
@@ -153,9 +152,24 @@ public partial class Laser : RayCast3D, IProjectile
     }
 
     public void BeforeSave()
-    {}
+    {
+        Hide();   
+        SavedMask = CollisionMask;
+        CollisionMask = 0;
+        SetDeferred(RayCast3D.PropertyName.Enabled, false);
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Disabled);
+    }
 
-    public void Shoot(Vector3 from, ITargetable to, Vector3 direction)
+    public void BeforeRent()
+    {
+        CollisionMask = SavedMask;
+        //Node3D.SetDeferred("disabled", false);
+        //Node3D.ProcessMode = ProcessModeEnum.Inherit;
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Inherit);
+        SetDeferred(RayCast3D.PropertyName.Enabled, true);
+    }
+
+    public void Shoot(Vector3 from, ITargetable to, Vector3 direction, Vector3 Spread)
     {
         time = 0;
         DmgInstances = 0;
@@ -163,4 +177,5 @@ public partial class Laser : RayCast3D, IProjectile
         LookAt(to.GlobalPosition);
         Show();
     }
+
 }

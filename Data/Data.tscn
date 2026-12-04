@@ -1,32 +1,45 @@
-[gd_scene load_steps=4 format=3 uid="uid://bnp018gccir85"]
+[gd_scene format=3 uid="uid://bnp018gccir85"]
 
 [ext_resource type="Script" uid="uid://c0mq7r1ypv8rp" path="res://Data/Data.cs" id="1"]
 [ext_resource type="Script" uid="uid://dtabyhwf6u7f8" path="res://Data/ModelLoader.cs" id="3_qa8oa"]
+[ext_resource type="Script" uid="uid://bcd728gy20y8s" path="res://Data/Node3DPoolLoader.cs" id="4_6gr5g"]
 [ext_resource type="Script" uid="uid://cjnpn3w06h3hc" path="res://Data/DataLoader.cs" id="5"]
 
-[node name="Data" type="Node"]
+[node name="Data" type="Node" unique_id=1624687226]
 script = ExtResource("1")
 
-[node name="Units" type="Node" parent="."]
+[node name="Units" type="Node" parent="." unique_id=1387901186]
 script = ExtResource("5")
 DirPath = "res://Data/Units/"
 
-[node name="Turrets" type="Node" parent="."]
+[node name="Turrets" type="Node" parent="." unique_id=2000165988]
 script = ExtResource("5")
 DirPath = "res://Data/Turrets/"
 
-[node name="Technology" type="Node" parent="."]
+[node name="Technology" type="Node" parent="." unique_id=806757123]
 script = ExtResource("5")
 DirPath = "res://Data/Technology/"
 
-[node name="Buildings" type="Node" parent="."]
+[node name="Buildings" type="Node" parent="." unique_id=1735790780]
 script = ExtResource("5")
 DirPath = "res://Data/Buildings/"
 
-[node name="Resources" type="Node" parent="."]
+[node name="Resources" type="Node" parent="." unique_id=1123251993]
 script = ExtResource("5")
 DirPath = "res://Data/Resources/"
 
-[node name="ModelLoader" type="Node3D" parent="."]
+[node name="ModelLoader" type="Node3D" parent="." unique_id=690960253]
 visible = false
 script = ExtResource("3_qa8oa")
+
+[node name="ProjectilePool" type="Node3D" parent="." unique_id=434229738]
+visible = false
+script = ExtResource("4_6gr5g")
+Path = "res://Data/Projectiles/"
+Node3DPoolPath = "res://World/node_3d_pool.tscn"
+
+[node name="StateMachinePool" type="Node3D" parent="." unique_id=1654718961]
+visible = false
+script = ExtResource("4_6gr5g")
+Path = "res://Data/StateMachines/"
+Node3DPoolPath = "res://World/node_3d_pool.tscn"

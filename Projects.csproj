@@ -187,7 +187,6 @@
     <Compile Include="Map\Battle\DamageCalculator.cs" />
     <Compile Include="Units\HealthBar.cs" />
     <Compile Include="Map\Battle\DeathController.cs" />
-    <Compile Include="Units\Stats\GlobalStatNames.cs" />
     <Compile Include="Map\Battle\Shield.cs" />
     <Compile Include="UI\ArmyInterfaceContainer.cs" />
     <Compile Include="Units\Base\ControllerComponent.cs" />
@@ -242,8 +241,33 @@
     <Compile Include="Units\Stats\Interfaces\IStat.cs" />
     <Compile Include="Units\Stats\Interfaces\IStatT.cs" />
     <Compile Include="Units\Stats\Interfaces\IUpdateStat.cs" />
-    <Compile Include="Units\Stats\StatT.cs" />
     <Compile Include="Units\Stats\StatOperations\FloatStatOperations.cs" />
     <Compile Include="Units\Stats\Interfaces\IStatModifier.cs" />
+    <Compile Include="UI\Battle\MultiplayerMenu.cs" />
+    <Compile Include="UI\Battle\UI_List.cs" />
+    <Compile Include="UI\Battle\MultiplayerTabs.cs" />
+    <Compile Include="EnetLobby.cs" />
+    <Compile Include="UI\Battle\CustomLANBattle.cs" />
+    <Compile Include="UI\Battle\ConnectionContainer.cs" />
+    <Compile Include="Units\Base\TurretBase.cs" />
+    <Compile Include="Units\Stats\FloatStat.cs" />
+    <Compile Include="Units\Stats\Vector3Stat.cs" />
+    <Compile Include="Units\Stats\Vector2Stat.cs" />
+    <Compile Include="Data\Node3DPoolLoader.cs" />
+    <Compile Include="Units\Stats\Stat.cs" />
+    <Compile Include="Units\StateMachine\StateMachineController.cs" />
+    <Compile Include="Units\StateMachine\PatrolState.cs" />
+    <Compile Include="Units\StateMachine\FighterAttackState.cs" />
+    <Compile Include="Units\StateMachine\StatePoolT.cs" />
+    <Compile Include="Units\StateMachine\StateT.cs" />
+    <Compile Include="Units\StateMachine\BattleshipMoveState.cs" />
+    <Compile Include="Units\StateMachine\BattleshipAttackState.cs" />
+    <Compile Include="Data\StateMachines\BattleshipStateMachine.cs" />
+    <Compile Include="Data\StateMachines\FighterStateMachine.cs" />
+    <Compile Include="Data\GlobalNames\GlobalPoolNames.cs" />
+    <Compile Include="Data\GlobalNames\GlobalStatNames.cs" />
+    <Compile Include="Map\Battle\Unit3dDebug.cs" />
+    <Compile Include="NavObstacle3d.cs" />
+    <Compile Include="Units\StateMachine\IMovable3DBaseState.cs" />
   </ItemGroup>
 </Project>

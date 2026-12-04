@@ -6,9 +6,9 @@ public partial class MoveState : State<IMovable>
 {
     private OrderQueue.Target _target;
 
-    public delegate void MoveStateExitedEventHandler(OrderQueue.Target target);
+    // public delegate void MoveStateExitedEventHandler(OrderQueue.Target target);
 
-    public event MoveStateExitedEventHandler MoveStateExited;
+    // public event MoveStateExitedEventHandler MoveStateExited;
 
     [Export]
     private float _tolerance = 0.2f;
@@ -34,7 +34,7 @@ public partial class MoveState : State<IMovable>
         // Optionally: play a walking or moving animation.
     }
 
-    public override State<IMovable> ProcessState(double delta)
+    public override Type ProcessState(double delta)
     {
         // Calculate the direction toward the target.
         Vector3 currentPosition = Body.GlobalPosition;
@@ -48,21 +48,21 @@ public partial class MoveState : State<IMovable>
             if (_target.TargetNode != null)
             {
                 //Body.EmitSignal(nameof(Ship.SignalName.SignalEnterMapObject), Body, _target.TargetNode);
-                MoveStateExited?.Invoke(_target);
+                InvokeMoveStateExited(_target);
                 //MoveStateExited -= Body.Merge;
-                return new IdleState(Body);
+                return typeof(IdleState);
             }
             // Check if there’s another target in the player's queue.
             if (Body.OrderQueue.Targets.Count > 0)
             {
-                return new MoveState(Body.OrderQueue.currentTarget.Point);
+                return GetType();
             }
             else
             {
-                MoveStateExited?.Invoke(_target);
+                InvokeMoveStateExited(_target);
                 // No more targets: transition to idle.
                 Body.UpdateVelocity(new Vector3(0, Body.Velocity.Y, 0), Vector3.Zero);
-                return new IdleState(Body);
+                return typeof(IdleState);
             }
         }
 
@@ -75,7 +75,7 @@ public partial class MoveState : State<IMovable>
         // We only adjust the horizontal rotation (X and Z axes).
         Body.LookAt(_target.Point);
         
-        return this;
+        return GetType();
     }
 
     //  public override void _Process(float delta)

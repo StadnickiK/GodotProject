@@ -29,5 +29,9 @@ public interface IMovable : INode3D, ISelection, IStatManager, IMapObjectControl
 
 public interface IMovable3D : IMovable, ICollider3D
 {
-    
+    public NavAgent3d NavAgent3D { get; set; }
+
+    public NavObstacle3d NavObstacle3D { get; set; }
+
+    public void OnExitPhysicsMoveState(OrderQueue.Target target);
 }

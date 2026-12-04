@@ -16,25 +16,29 @@ public partial class MapArmyManager : Node3D
     }
 
     public Ship CreateShip(Planet planet, Vector3 position, string name){
-		var ship = (Ship)ArmyPool.GetNode3D(planet.System.StarSysObjects, position, name);
+		var ship = (Ship)ArmyPool.GetNode(planet.System.StarSysObjects, name);
+        ship.Position = position;
         ship.ModelLoader = ModelLoader;
 		UpdateController(ship, planet.Controller);
 		return ship;
 	}
 
     public Ship CreateShip(Planet planet, Unit unit){
-		var ship = (Ship)ArmyPool.GetNode3D(planet.System.StarSysObjects, planet.Transform.Origin+ new Vector3(3,0,3), planet.Name +" "+Rand.Next(0,1000));
+		var ship = (Ship)ArmyPool.GetNode(planet.System.StarSysObjects, planet.Name +" "+Rand.Next(0,1000));
+        ship.Position = planet.Transform.Origin+ new Vector3(3,0,3);
         ship.ModelLoader = ModelLoader;
+        UpdateController(ship, planet.Controller);
 		AddUnit(ship, unit);
 		ship.UnitController.AddUnit(unit);
 		//ConnectShip(ship);
-        UpdateController(ship, planet.Controller);
+        
 		//  planet.AddToOrbit(ship);
 		return ship;
 	}
 
     public Ship CreateShip(ShipModel shipStruct){
-		var ship = (Ship)ArmyPool.GetNode3D(shipStruct.Parent, shipStruct.Position, shipStruct.Name, shipStruct.Visible);
+		var ship = (Ship)ArmyPool.GetNode(shipStruct.Parent, shipStruct.Name);
+        ship.Position = shipStruct.Position;
         ship.ModelLoader = ModelLoader;
 		AddUnits(ship, shipStruct.Units);
         UpdateController(ship, shipStruct.Controller);

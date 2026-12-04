@@ -15,10 +15,10 @@ public partial class DamageCalculator : Node, IDamageCalculator
 
     public void CalculateDamage(IDamagable source, IDamagable to)
     {
-        var attack = source.StatManager.GetStat(GlobalStatNames.Attack);
-        var unitDefence = to.StatManager.GetStat(GlobalStatNames.Defence);
-        var unitHP = to.StatManager.GetStat(GlobalStatNames.Health);
-        var unitShield = to.StatManager.GetStat(GlobalStatNames.Shield);
+        var attack = source.StatManager.GetStat<float>(GlobalStatNames.Attack);
+        var unitDefence = to.StatManager.GetStat<float>(GlobalStatNames.Defence);
+        var unitHP = to.StatManager.GetStat<float>(GlobalStatNames.Health);
+        var unitShield = to.StatManager.GetStat<float>(GlobalStatNames.Shield);
         if (Logging) gameLogger.LogInfo("Attack " + attack.CurrentValue + "");
         if (Logging) gameLogger.LogInfo("Target Defence " + unitDefence.CurrentValue + " Target HP " + unitHP.CurrentValue);
         if (unitShield == null)
@@ -39,7 +39,7 @@ public partial class DamageCalculator : Node, IDamageCalculator
             
     }
 
-    void DamageToHealth(IStat unitHP, IStat attack, IStat unitDefence) {
+    void DamageToHealth(IStat<float> unitHP, IStat<float> attack, IStat<float> unitDefence) {
         if (attack.CurrentValue > unitDefence.CurrentValue)
             {
                 var EffectiveAttack = attack.CurrentValue - unitDefence.CurrentValue;

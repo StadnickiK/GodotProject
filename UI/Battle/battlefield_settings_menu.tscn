@@ -1,61 +1,78 @@
-[gd_scene load_steps=2 format=3 uid="uid://ov51eetk3ggy"]
+[gd_scene format=3 uid="uid://ov51eetk3ggy"]
 
 [ext_resource type="Script" uid="uid://bo7ys0t0u80m3" path="res://UI/Battle/BattlefieldSettingsMenu.cs" id="1_grvop"]
 
-[node name="BattlefieldSettingsMenu" type="VBoxContainer"]
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_grvop"]
+properties/0/path = NodePath("Settings/Width:value")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("Settings/Height:value")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath("Settings/VRmultiplier:value")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath("Settings/OptimalSize:text")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+
+[node name="BattlefieldSettingsMenu" type="VBoxContainer" unique_id=306572621]
 offset_left = 1038.0
 offset_right = 1622.0
 offset_bottom = 94.0
 script = ExtResource("1_grvop")
 
-[node name="MapSettingsLabel" type="Label" parent="."]
+[node name="MapSettingsLabel" type="Label" parent="." unique_id=1395540642]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Map Settings"
 
-[node name="Settings" type="HBoxContainer" parent="."]
+[node name="Settings" type="HBoxContainer" parent="." unique_id=316548990]
 layout_mode = 2
 
-[node name="WidthLabel" type="Label" parent="Settings"]
+[node name="WidthLabel" type="Label" parent="Settings" unique_id=752123914]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Map Settings"
 
-[node name="Width" type="SpinBox" parent="Settings"]
+[node name="Width" type="SpinBox" parent="Settings" unique_id=1472802631]
 layout_mode = 2
 min_value = 400.0
 max_value = 2000.0
 value = 500.0
 allow_greater = true
 
-[node name="HeightLabel" type="Label" parent="Settings"]
+[node name="HeightLabel" type="Label" parent="Settings" unique_id=442973363]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Map Settings"
 
-[node name="Height" type="SpinBox" parent="Settings"]
+[node name="Height" type="SpinBox" parent="Settings" unique_id=856133127]
 layout_mode = 2
 min_value = 400.0
 max_value = 2000.0
 value = 500.0
 allow_greater = true
 
-[node name="VRLabel" type="Label" parent="Settings"]
+[node name="VRLabel" type="Label" parent="Settings" unique_id=729011788]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Vision range multiplier"
 
-[node name="VRmultiplier" type="SpinBox" parent="Settings"]
+[node name="VRmultiplier" type="SpinBox" parent="Settings" unique_id=2013533639]
 layout_mode = 2
 min_value = 2.0
 max_value = 10.0
 value = 3.0
 allow_greater = true
 
-[node name="OptimalSize" type="Label" parent="Settings"]
+[node name="OptimalSize" type="Label" parent="Settings" unique_id=273908595]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Optimal size: "
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="Settings" unique_id=2082092114]
+replication_config = SubResource("SceneReplicationConfig_grvop")
 
 [connection signal="value_changed" from="Settings/Width" to="." method="_on_width_value_changed"]
 [connection signal="value_changed" from="Settings/Height" to="." method="_on_height_value_changed"]

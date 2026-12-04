@@ -41,6 +41,8 @@ public partial class WorldCursorControl : Node3D
 
     Callable _AddTargetCallable;
 
+    bool MultiSelect = false;
+
     public Vector3 MousePosition { get; set; } = Vector3.Zero;
 
     public Vector3 MousePositionRounded { get {return new Vector3(Mathf.Round(MousePosition.X), Mathf.Round(MousePosition.Y), Mathf.Round(MousePosition.Z));} }
@@ -146,7 +148,7 @@ public partial class WorldCursorControl : Node3D
 
     public void _SelectTarget(INode3D target)
     {
-        Select.AddTarget(target);
+        Select.SelectTarget(target);
     }
 
     public void SetTask(INode3D target, CmdPanel.CmdPanelOption task)
@@ -160,6 +162,23 @@ public partial class WorldCursorControl : Node3D
         return Tools.GetMouseWorldPosition(this, camera, _querry, ray_length);
     }
 
+    public override void _Input(InputEvent inputEvent)
+    {
+        if (inputEvent is InputEventKey key && inputEvent.IsPressed())
+        {
+            switch (key.Keycode)
+            {
+                case Key.Shift:
+                MultiSelect = true;
+                break;
+            }
+        }
+        else
+        {
+            MultiSelect = false;
+        }
+    }
+
     void _on_Ground_input_event(Node camera, InputEvent inputEvent, Vector3 click_position, Vector3 click_normal, int shape_idx)
     {
         //MousePosition = click_position;
@@ -169,7 +188,10 @@ public partial class WorldCursorControl : Node3D
             { // mouse
                 if (button.ButtonIndex == MouseButton.Right)
                 {   // right click
-                    Select.MoveToPosition(click_position);
+                    if(MultiSelect)
+                        Select.AddTarget(click_position);    
+                    else
+                        Select.MoveToPosition(click_position);
                     //SpawnMarkers();
                 }
                 if (button.ButtonIndex == MouseButton.Left && Select != null && inputEvent.IsPressed()) // && inputEvent.IsReleased()

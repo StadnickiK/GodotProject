@@ -23,7 +23,8 @@ bottom_radius = 1.0
 [sub_resource type="BoxShape3D" id="BoxShape3D_buyd8"]
 size = Vector3(1, 1, 8)
 
-[node name="GuidedMissile" type="Area3D" unique_id=1581134543]
+[node name="GuidedMissile" type="Area3D" unique_id=190900664]
+process_mode = 4
 script = ExtResource("1_buyd8")
 
 [node name="FireEmitter" parent="." unique_id=1208242452 instance=ExtResource("2_a0hvb")]
@@ -42,9 +43,11 @@ skeleton = NodePath("../MeshInstance3D")
 [node name="EndLaserParticles" parent="." unique_id=1539123993 instance=ExtResource("3_a0hvb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1168766)
 visible = false
+transform_align_channel_filter = 1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=316724481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.4598389)
 shape = SubResource("BoxShape3D_buyd8")
+disabled = true
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

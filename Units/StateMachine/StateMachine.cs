@@ -5,13 +5,14 @@ using System.Collections.Generic;
 
 public partial class StateMachine : GenericStateMachine<IMovable>
 {
-    
+    public override void _Ready()
+    {
+        StatePool.Register<IdleState>();
+        StatePool.Register<MoveState>();
+    }
 }
 
-public partial class StateMachine3D : GenericStateMachine<IMovable3D>
-{
-    
-}
+
 
 // public partial class MovableState : State
 // {

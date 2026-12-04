@@ -29,6 +29,16 @@ public partial class Stat<T> : Node, IStat<T>
         return CurrentValue;
     }
 
+    public object GetMax()
+    {
+        return CurrentValue;
+    }
+    
+    public object GetMin()
+    {
+        return CurrentValue;
+    }
+    
     public List<StatModifier<T>> Modifiers { get; set; } = new List<StatModifier<T>>();
 
     [Export]

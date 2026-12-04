@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://hyeftrgixxxe"]
+
+[ext_resource type="Shader" uid="uid://bnrnwkkty2mq" path="res://Map/Battle/Shield.tres" id="1_1wwbg"]
+[ext_resource type="Script" uid="uid://b3522ltmyrkx2" path="res://Map/Battle/Shield.cs" id="1_pjbfi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pjbfi"]
+render_priority = 0
+shader = ExtResource("1_1wwbg")
+shader_parameter/Color = Color(0.515792, 0.672529, 1, 1)
+shader_parameter/Visibility = 0.1
+
+[sub_resource type="SphereMesh" id="SphereMesh_xhh5j"]
+material = SubResource("ShaderMaterial_pjbfi")
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_iahfs"]
+
+[node name="Shield" type="Area3D" unique_id=989264602]
+script = ExtResource("1_pjbfi")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1362243633]
+mesh = SubResource("SphereMesh_xhh5j")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1839900053]
+shape = SubResource("SphereShape3D_iahfs")
+disabled = true

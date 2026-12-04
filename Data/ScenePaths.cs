@@ -37,5 +37,7 @@ public partial class ScenePaths
 
     public string Squad3DPath { get; set; } = "res://Units/Base/squad_3d.tscn";
 
-     public string Line3DPath { get; set; } = "res://Map/line_3d.tscn";
+    public string Line3DPath { get; set; } = "res://Map/line_3d.tscn";
+
+    public string Node3DPoolPath { get; set; } = "res://World/Node3DPool.cs";
 }

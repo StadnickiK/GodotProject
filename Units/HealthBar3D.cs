@@ -32,12 +32,12 @@ public partial class HealthBar3D : Node3D, IUpdateStat
 
     public void UpdateHealth(IStat stat)
     {
-        Health.Update(stat);
+        Health.Update((IStat<float>)stat);
     }
 
     public void UpdateShield(IStat stat)
     {
-        Shield.Update(stat, stat.MaxValue > 0);
+        Shield.Update((IStat<float>)stat, (float)stat.GetMax() > 0);
     }
 
     public void UpdatePosition(Vector3 meshSize)

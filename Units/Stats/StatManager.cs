@@ -71,10 +71,31 @@ public partial class StatManager : Node, IStatChangedNotifier
     //     return Stats[statName];
     // }
 
+    /// <summary>
+    /// Returns IStat<T> stat with given name or throws exception when not found or wronng type
+    /// </summary>
+    /// <param name="name"></param>
+    /// <typeparam name="T"></typeparam>
+    /// <returns></returns>
     public IStat<T> GetStat<T>(StringName name)
     {
         if (!Stats.TryGetValue(name, out IStat stat))
             throw new KeyNotFoundException($"Stat '{name}' not found.");
+
+        if (stat is not IStat<T> typedStat)
+        {
+            throw new InvalidCastException(
+                $"Stat '{name}' is {stat.ValueType.Name}, " +
+                $"not {typeof(T).Name}.");
+        }
+
+        return typedStat;
+    }
+
+    public IStat<T> GetStatOrNull<T>(StringName name)
+    {
+        if (!Stats.TryGetValue(name, out IStat stat))
+            return default;
 
         if (stat is not IStat<T> typedStat)
         {
@@ -154,8 +175,10 @@ public partial class StatManager : Node, IStatChangedNotifier
     public string PrintStats()
     {
         var str = new StringBuilder();
-        foreach (var stat in Stats.Values)
-            str.Append(stat.Name + " " + stat.ToString() + "\n");
+        foreach (var stat in Stats.Values){
+            if(stat.Visibility == IStat.StatVisibility.Visible)
+                str.Append(stat.Name + " " + stat.ToString() + "\n");
+        }
         return str.ToString();
     }
 }

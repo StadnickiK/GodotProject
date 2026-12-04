@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public partial class PlayerContainerControler : VBoxContainer
 {
@@ -39,7 +40,7 @@ public partial class PlayerContainerControler : VBoxContainer
         PlayerContainer = GetNode<Control>("ScrollContainer/PlayerContainer");
         AddPlayerButton = GetNode<Button>("TeamControlls/AddPlayerButton");
         BuildMenu = GetNode<BuildMenu>("BuildMenuScroll");
-        AddPlayerButton.ButtonUp += OnAddPlayer;
+        AddPlayerButton.ButtonUp += () => OnAddPlayer();
         foreach (var item in PlayerContainer.GetChildren())
         {
             if(item is CustomBattlePlayerContainer armyView)
@@ -52,11 +53,29 @@ public partial class PlayerContainerControler : VBoxContainer
         packedScene = ResourceLoader.Load<PackedScene>(CustomBattlePlayerContainerPath);
     }
 
-    public void OnAddPlayer()
+    public CustomBattlePlayerContainer OnAddPlayer()
     {
         var armyView = (CustomBattlePlayerContainer)packedScene.Instantiate();
         AddCustomBattlePlayerContainer(armyView);
         Combatants.Add(armyView.Combatant);
+        return armyView;
+    }
+
+    public CustomBattlePlayerContainer OnAddPlayer(int peerID)
+    {
+        var armyView = OnAddPlayer();
+        armyView.Combatant.Controller.Name = peerID.ToString();
+        //armyView.Combatant.Controller.SetMultiplayerAuthority(peerID, true);
+        //SetMultiplayerAuthority(peerID, true);
+        return armyView;
+    }
+
+    public void UpdateContainer(int index, int peerID, string DisplayPlayerName)
+    {
+        var armyView = CustomBattlePlayerContainers.FirstOrDefault(x => x.Index == index);
+        armyView.Combatant.Controller.Name = peerID.ToString();
+        armyView.Combatant.Controller.PlayerName = DisplayPlayerName;
+        armyView.SetTitle(DisplayPlayerName);
     }
 
     void AddCustomBattlePlayerContainer(CustomBattlePlayerContainer armyView)
@@ -68,7 +87,7 @@ public partial class PlayerContainerControler : VBoxContainer
         armyView.Header.HButton.ButtonUp += () => { OnRemovePlayer(armyView); };
         armyView.BuildButton.MouseEntered += () => _on_build_button_mouse_entered(armyView);
         armyView.BuildButton.MouseEntered += _on_mouse_exited;
-        if(BuildingInterface!= null) armyView.ConnectLabels(BuildingInterface);
+        if(BuildingInterface != null) armyView.ConnectLabels(BuildingInterface);
     }
 
     public void OnRemovePlayer(CustomBattlePlayerContainer container)
@@ -76,6 +95,12 @@ public partial class PlayerContainerControler : VBoxContainer
         CustomBattlePlayerContainers.Remove(container);
         Combatants.Remove(container.Combatant);
         container.QueueFree();
+    }
+
+    public void OnRemovePlayer(int peerID)
+    {
+        var container = CustomBattlePlayerContainers.FirstOrDefault(x => x.Combatant.Controller.Name == peerID.ToString());
+        OnRemovePlayer(container);
     }
 
     public void _on_build_button_mouse_entered(CustomBattlePlayerContainer source)
@@ -124,7 +149,7 @@ public partial class PlayerContainerControler : VBoxContainer
             if (size.Z > MaxUnitSize.Z)
                 s.Z = size.Z;
         
-        MaxVisionRange = Mathf.Max(MaxVisionRange, unit.StatManager.GetStat(GlobalStatNames.VisionRange).CurrentValue);
+        MaxVisionRange = Mathf.Max(MaxVisionRange, unit.StatManager.GetStat<float>(GlobalStatNames.VisionRange).CurrentValue);
         
         MaxVisionRangeChanged?.Invoke(MaxVisionRange);
         UnitSizeChanged?.Invoke(s);
@@ -138,4 +163,11 @@ public partial class PlayerContainerControler : VBoxContainer
             item.ConnectLabels(buildingInterface);
         }
     }
+
+    public void ClearContainer()
+    {
+        foreach (var item in CustomBattlePlayerContainers)
+            OnRemovePlayer(item);
+    }
+
 }

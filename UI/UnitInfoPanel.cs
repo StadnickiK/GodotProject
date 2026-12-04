@@ -63,7 +63,7 @@ void GetNodes(){
             foreach(Node node in ship.UnitController.GetChildren()){
                 if(node is Unit unit){
                     label = new Label(); 
-                    label.Text = unit.Name +" " + unit.GetStat("HitPoints").CurrentValue +" "+ unit.GetStat("Attack").CurrentValue + " " + unit.GetStat("Defence").CurrentValue;
+                    label.Text = unit.Name +" " + unit.GetIStat<float>(GlobalStatNames.Health).CurrentValue +" "+ unit.GetIStat<float>(GlobalStatNames.Attack).CurrentValue + " " + unit.GetIStat<float>(GlobalStatNames.Defence).CurrentValue;
                     _overviewPanel.AddNodeToPanel("Details", label);
                 }
             }

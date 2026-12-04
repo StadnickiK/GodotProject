@@ -21,6 +21,69 @@ using System.Collections.Generic;
         }
         return p;
     }
+
+    public static bool IsTargetWithinGuidance(Vector2 HorizontalGuidance, Vector2 VerticalGuidance, Node3D turret, Vector3 targetPosition)
+    {
+        // Direction from turret to target in world space
+        Vector3 direction = targetPosition - turret.GlobalPosition;
+
+        // if (direction.LengthSquared() < 0.0001f)
+        //     return true;
+
+        direction = direction.Normalized();
+
+        // Convert the direction into turret-local space
+        Vector3 localDirection = turret.GlobalTransform.Basis.Inverse() * direction;
+
+        // Godot's forward direction is -Z
+        float horizontalAngle = Mathf.RadToDeg(
+            Mathf.Atan2(localDirection.X, -localDirection.Z)
+        );
+
+        float verticalAngle = Mathf.RadToDeg(
+            Mathf.Atan2(
+                localDirection.Y,
+                Mathf.Sqrt(
+                    localDirection.X * localDirection.X +
+                    localDirection.Z * localDirection.Z
+                )
+            )
+        );
+
+        return horizontalAngle <= HorizontalGuidance.X &&
+            horizontalAngle >= HorizontalGuidance.Y &&
+            verticalAngle <= VerticalGuidance.X &&
+            verticalAngle >= VerticalGuidance.Y;
+    }
+
+    public static void UpdatePosition(Node3D Node3D, Vector3 position)
+    {
+        var transform = Node3D.Transform;
+        transform.Origin = position;
+        Node3D.Transform = transform;
+    }
+
+    public static void ReparentNodeDeffered(Node node, Node newParent)
+    {
+        var parent = node.GetParent();
+        if(parent != null) 
+            node.CallDeferred(Node.MethodName.Reparent, newParent);
+        else 
+            newParent.CallDeferred(Node.MethodName.AddChild, node);
+    }
+
+    public static void ReparentNode(Node node, Node newParent)
+    {
+    node.GetParent()?.RemoveChild(node);
+    if(node.GetParent() == null) newParent.AddChild(node);
+    }
+    
+
+    public static Vector2 CalculateSpread(Vector3 from, Vector3 to, Vector2 spread, float range)
+    {
+        return from.DistanceTo(to)/range * spread;
+    }
+
 		// public static Dictionary<T, Y> GodotDictionaryToSystemDictionary<T,Y>( Godot.Collections.Dictionary<T, Y> sourceDictionary){
 		// 	var result = new Dictionary<T,Y>();
 		// 	foreach(var item in sourceDictionary){
@@ -46,5 +109,7 @@ using System.Collections.Generic;
 		// 	return result;
 		// }
 	}
+
+
 
 

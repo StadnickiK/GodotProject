@@ -101,10 +101,11 @@ public partial class BuildingInterface : Panel
 
             _desc.AppendText("\n[b][font_size=20]Stats: [/font_size][/b]\n");
             //_desc.AppendText("Has HP " + unit.HasHitpoints);
-            foreach (var stat in unit.StatsList)
-            {
-                _desc.AppendText(stat.Name + " " + stat.CurrentValue + "\n");
-            }
+            // foreach (var stat in unit.StatManager.Stats)
+            // {
+            //     if(stat.Value.Visibility == IStat.StatVisibility.Visible)
+            //         _desc.AppendText(stat.Key + " " + stat.Value.GetValue() + "\n");
+            // }
             _desc.AppendText(unit.StatManager.PrintStats());
             
         }
@@ -153,10 +154,11 @@ public partial class BuildingInterface : Panel
         var mousePos = GetGlobalMousePosition();
         var viewportSize = GetViewport().GetVisibleRect().Size;
 
-        Position = new Vector2(
-            Mathf.Clamp(mousePos.X - Size.X / 2, 0, viewportSize.X - Size.X),
-            Mathf.Clamp(mousePos.Y - Size.Y - 20, 0, viewportSize.Y - Size.Y)
-        );
+        // limits element position to window
+        // Position = new Vector2(
+        //     Mathf.Clamp(mousePos.X - Size.X / 2, 0, viewportSize.X - Size.X),
+        //     Mathf.Clamp(mousePos.Y - Size.Y - 20, 0, viewportSize.Y - Size.Y)
+        // );
     }
 
     public void UpdateInterface(){

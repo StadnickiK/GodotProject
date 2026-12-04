@@ -34,14 +34,24 @@ public partial class VelocityController : Node3D, IUpdateStat, IVisionComponentL
 
     IMovable Body;
 
-    Vector3 ParentSize;
+    public Vector3 ParentSize {get; private set; }
 
     public Vector3 SeparationForce { get; set; } = Vector3.Zero;
     public Vector3 AligmentForce { get; set; } = Vector3.Zero;
     public Vector3 AvoidanceForce { get; set; } = Vector3.Zero;
-    public Dictionary<string, IStat<float>> Stats { get; set; }
+    public Dictionary<string, IStat<float>> Stats { get; set; } = new();
+
+    public float TurnDistance { get; private set; } = 0;
 
     public VelocityController(){}
+
+    public void Initialize(StatManager statManager)
+    {
+        StatManager = statManager;
+        foreach (var item in StatNames)
+            Stats.Add(item, statManager.GetStat<float>(item)); 
+        TurnDistance = GetSafeRotationDistance();
+    }
 
     public void Initialize(IMovable movable, StatManager statManager, Vector3 Size)
     {
@@ -49,8 +59,8 @@ public partial class VelocityController : Node3D, IUpdateStat, IVisionComponentL
         Body = movable;
         ParentSize = Size;
         foreach (var item in StatNames)
-            Stats.Add(item, statManager.GetStat<float>(item));
-        
+            Stats.Add(item, statManager.GetStat<float>(item)); 
+        TurnDistance = GetSafeRotationDistance();
     }
 
     static public Vector3 GetTargetDir(Vector3 currentPosition, Vector3 targetPosition){
@@ -122,18 +132,34 @@ public partial class VelocityController : Node3D, IUpdateStat, IVisionComponentL
     //      The default forward facing direction is on positive z axis Vector3(0,0,1)
     public Vector3 GetAngularVelocity(Transform3D currentTransform, Vector3 targetPosition)
 	{
-        Vector3 upDir = new Vector3(0, 1, 0);
-        // var angle = GetQuaternionToTarget(currentTransform, targetPosition);
-        var angle = GetQuaternionToTarget(currentTransform, targetPosition);
+        return GetAngularVelocity(GetQuaternionToTarget(currentTransform, targetPosition));
+	}
 
-        var velocity = GetAngularVelocity(angle.Y, upDir) + GetAngularVelocity(angle.X, new Vector3(1,0,0));
+    public Vector3 GetAngularVelocity(Vector3 quaternionToTarget)
+	{
+        Vector3 upDir = Vector3.Up;;
+
+        var velocity = GetAngularVelocity(quaternionToTarget.Y, upDir) + GetAngularVelocity(quaternionToTarget.X, Vector3.Right);
         velocity *= new Vector3(1,1,0);
         return velocity;
 	}
 
+    public float GetSafeRotationDistance(float multiplayer = 1)
+    {
+        if(Stats.ContainsKey(GlobalStatNames.Speed) && Stats.ContainsKey(GlobalStatNames.RotationSpeed))
+        {
+            var max = ParentSize[(int)ParentSize.MaxAxisIndex()];
+            var rad = Mathf.DegToRad(Stats[GlobalStatNames.RotationSpeed].CurrentValue);
+            var maxSpeed = Stats[GlobalStatNames.Speed].CurrentValue;
+            var SafeDistance = 2 * (maxSpeed/rad) + max;
+            return SafeDistance * multiplayer;
+        }
+        return 0;
+    }
+
     public Vector3 GetAngularVelocity(float angle, Vector3 plane)
 	{
-        if(angle < Stats[GlobalStatNames.RotationTolerance].CurrentValue && angle > -Stats[GlobalStatNames.RotationTolerance].CurrentValue ){
+        if(IsInRotationTolerance(angle)){
             GD.Print("Tolerance reached " + angle);
             return Vector3.Zero;
         }
@@ -146,13 +172,18 @@ public partial class VelocityController : Node3D, IUpdateStat, IVisionComponentL
         if (angle >= 0)  rad *= -1; 
 
         var speed = angle / 0.6f;
-        speed = Mathf.Min(speed, rad);
+        speed = Mathf.Abs(speed) < Mathf.Abs(rad) ? speed : rad;
 
         // if(((targetPosition-currentTransform.Origin).Length() < 1 && (angle > RotationTolerance || angle < -RotationTolerance )) || Mathf.Abs(rad) > Mathf.Abs(angle))
         //     rad = angle;
         
         return plane * speed;
 	}
+
+    public bool IsInRotationTolerance(float angle)
+    {
+        return angle < Stats[GlobalStatNames.RotationTolerance].CurrentValue && angle > -Stats[GlobalStatNames.RotationTolerance].CurrentValue;
+    }
 
     private Vector3 CalculateLinearVelocity(OrderQueue.Target Target)
     {
@@ -171,6 +202,28 @@ public partial class VelocityController : Node3D, IUpdateStat, IVisionComponentL
         speed = Mathf.Min(speed, Stats[GlobalStatNames.Speed].CurrentValue);
 
         return dir.Normalized() * speed;
+    }
+
+    public Vector3 CalculateLinearVelocity()
+    {
+        Vector3 dir = Body.GlobalTransform.Basis * Vector3.Forward;
+        Vector3 toTarget = Body.OrderQueue.currentTarget.Point - Body.GlobalPosition;
+
+        // Prevent tiny jitter if already at target
+        var len = toTarget.Length();
+        var speed = len / 0.6f;
+        speed = Mathf.Min(speed, Stats[GlobalStatNames.Speed].CurrentValue);
+        var vel = dir.Normalized() * speed;
+        return vel;
+    }
+
+    public Vector3 CalculateLinearVelocity(float distanceToTarget)
+    {
+        Vector3 dir = Body.GlobalTransform.Basis * Vector3.Forward;
+        var speed = distanceToTarget / 0.6f;
+        speed = Mathf.Min(speed, Stats[GlobalStatNames.Speed].CurrentValue);
+        var vel = dir.Normalized() * speed;
+        return vel;
     }
 
     public Vector3 GetAvoidanceAngularVelocity(Transform3D currentTransform, Aabb ClosestIntersection, ICollider3D ClosestCollider)
@@ -273,12 +326,12 @@ public partial class VelocityController : Node3D, IUpdateStat, IVisionComponentL
         return result;
     }
 
-    public Vector3 GetAngularVelocity(Vector3 angularVelocity)
-    {
-        //var stabilizationForce = StabilizationForce();
-        var angular = angularVelocity;// + stabilizationForce;
-        return angular;
-    }
+    // public Vector3 GetAngularVelocity(Vector3 angularVelocity)
+    // {
+    //     //var stabilizationForce = StabilizationForce();
+    //     var angular = angularVelocity;// + stabilizationForce;
+    //     return angular;
+    // }
 
     public void UpdateStat(IStat stat){}
 

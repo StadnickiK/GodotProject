@@ -13,10 +13,10 @@ public partial class OrbitState : State<IMovable>
         base.Exit();
     }
 
-    public override State<IMovable> ProcessState(double delta)
+    public override Type ProcessState(double delta)
     {
         // Stop horizontal movement (preserving the Y velocity).
         Body.Velocity = new Vector3(0, Body.Velocity.Y, 0);
-        return this;
+        return GetType();
     }
 }

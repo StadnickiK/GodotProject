@@ -7,8 +7,6 @@ public interface INode
 
     public Node GetAsNode { get; }
 
-    
-
     public Node GetParent();
 
     public Node GetNode(NodePath path);

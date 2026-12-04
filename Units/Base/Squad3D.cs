@@ -22,7 +22,7 @@ public partial class Squad3D : Node3D, IUnit3D
 
 	Node INode.GetAsNode { get { return this; } }
 
-	List<Unit3D> Unit3Ds = new List<Unit3D>();
+	public List<Unit3D> Unit3Ds { get; set; } = new List<Unit3D>();
 
 	List<Unit3D> ReversedUnit3Ds = new List<Unit3D>();
 
@@ -46,6 +46,8 @@ public partial class Squad3D : Node3D, IUnit3D
 
 	public List<Vector3> Formation { get; set; } = new List<Vector3>();
     public MeshInstance3D MeshInstance3D { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public NavAgent3d NavAgent3D { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public NavObstacle3d NavObstacle3D { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
     public void ChangeVision(VisibilityConroller.VisibilityStruct visibilityStruct, int playerID)
 	{
@@ -125,13 +127,13 @@ public partial class Squad3D : Node3D, IUnit3D
 	public void LoadUnit(IStatManager unit)
 	{
 		StatManager.CloneStats(unit);
-		var squadHealth = StatManager.GetStat(GlobalStatNames.Health);
+		var squadHealth = StatManager.GetStat<float>(GlobalStatNames.Health);
 		squadHealth.CurrentValue = squadHealth.MaxValue = 0;
 		
 		
 		foreach (var item in Unit3Ds)
 		{
-			var Health = item.StatManager.GetStat(GlobalStatNames.Health);
+			var Health = item.StatManager.GetStat<float>(GlobalStatNames.Health);
 			squadHealth.CurrentValue += Health.CurrentValue;
 			squadHealth.MaxValue += Health.MaxValue;
 			item.LoadUnit(unit);
@@ -149,8 +151,6 @@ public partial class Squad3D : Node3D, IUnit3D
 		QueueFree();
 	}
 
-	public void BeforeSave() {}
-
 	public void Initialize(UnitFactory unitFactory, Node parent, Vector3 position, Player controller, Unit unit)
 	{
 		var squad = (Squad)unit;
@@ -167,6 +167,7 @@ public partial class Squad3D : Node3D, IUnit3D
 			Unit3D.Initialize(this, position,controller,squad.Units[i]);
 			Unit3Ds.Add(Unit3D);
 			Unit3D.InputController.ConnectWCC(unitFactory.WorldCursorControl);
+			Unit3D.InputController.ConnectToSquad(this);
 			Size += Unit3D.GetUnitSize();
 			UpdateMaxSize(Unit3D.GetUnitSize());
 			ConnectToSquad(Unit3D);
@@ -219,15 +220,7 @@ public partial class Squad3D : Node3D, IUnit3D
 
 	public void AddSquad(ISelection selection)
 	{
-		foreach (var item in Unit3Ds)
-		{
-			if(selection != item && !SelectedUnits.Contains(selection))
-			{
-				item.InputController.AddUnitInvoke();
-				SelectedUnits.Add(selection);
-			}
-				
-		}
+		Game.Instance.Select(this);
 	}
 
 	public void DeselectSquad(ISelection selection)
@@ -414,5 +407,27 @@ public partial class Squad3D : Node3D, IUnit3D
     public Aabb GetAabb()
     {
         return new Aabb(Position, Size);
+    }
+
+    public void BeforeSave()
+    {
+        Hide();   
+        foreach (var item in Unit3Ds)
+		{
+			item.BeforeSave();
+		}
+    }
+
+    public void BeforeRent()
+    {
+        foreach (var item in Unit3Ds)
+		{
+			item.BeforeRent();
+		}
+    }
+
+    public void OnExitPhysicsMoveState(OrderQueue.Target target)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -17,8 +17,9 @@ script = ExtResource("1_2v12x")
 shape = SubResource("BoxShape3D_tgdtv")
 disabled = true
 
-[node name="VelocityController" type="Node" parent="." unique_id=1457247815]
+[node name="VelocityController" type="Node3D" parent="." unique_id=1371265239]
 script = ExtResource("2_olind")
+StatNames = Array[String](["Rotation Speed", "Rotation Tolerance", "Range"])
 
 [node name="StatManager" type="Node" parent="." unique_id=640123785]
 script = ExtResource("3_g27op")

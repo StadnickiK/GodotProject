@@ -1,30 +1,15 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics;
-using System.Linq;
+using System.Net.Security;
+using System.Text;
 
-public partial class PhysicsEvadeState : State<IMovable>
+public partial class PhysicsEvadeState : IMovable3DBaseState
 {
 
-    IMovable Movable;
+    // INode3D Movable;
 
-    [Export]
-    public HashSet<string> StatNames { get; set; } = new HashSet<string>() { "Speed" };
-    [Export]
-
-    Aabb ClosestIntersection;
-
-    ICollider3D ClosestCollider;
-
-    Vector3 ParentSize;
-
-    ObstacleDetectionComponent ObstacleDetectionComponent;
-
-    VelocityController velocityController;
-       
+    float SafeDistance = 0;
 
     /// <summary>
     /// Creates a new state instance with the given target position.
@@ -32,87 +17,150 @@ public partial class PhysicsEvadeState : State<IMovable>
 
     public PhysicsEvadeState(){}
 
-    public PhysicsEvadeState(IMovable target, ObstacleDetectionComponent component, VelocityController VelocityController)
+    protected override void CalculateAngularVelocity()
     {
-        Movable = target;
-        ObstacleDetectionComponent = component;
-        ParentSize = component.Parent.GetUnitSize();
-        component.ClosestColliderChanged += _on_ClosestColliderChanged;
-        velocityController = VelocityController;
+        //Body.AngularVelocity = GetEvadeAngularVelocity(Body.GlobalTransform);
+        Body.AngularVelocity = GetAngularVelocity();
     }
 
-    void _on_ClosestColliderChanged(ICollider3D collider, Aabb collider3D)
-    {
-        ClosestCollider = collider;
-        ClosestIntersection = collider3D;
-    }
-
-    private void CalculateAngularVelocity()
+    private Vector3 GetAngularVelocity()
     {
         Vector3 vector3 = Vector3.Zero;
-        if(ClosestCollider == null)
-            vector3 = velocityController.GetAngularVelocity(Body.GlobalTransform, Movable.Position);
-        else if(ClosestCollider != null)
-            vector3 = velocityController.GetAvoidanceAngularVelocity(Body.GlobalTransform, ClosestIntersection, ClosestCollider);
-        else if(Movable != null)
-            vector3 = GetEvadeAngularVelocity(Body.GlobalTransform);
-        Body.AngularVelocity = vector3;
+        NextPathPosition = GetNextPathPosition();
+        // vector3 = velocityController.GetAngularVelocity(Body.GlobalTransform, Target.Point);
+
+        if (NextPathPosition != Body.GlobalPosition)
+            {
+
+                // Direction from enemy to our desired position
+                var enemyDirectionToTarget = NextPathPosition - CurrentTarget.TargetNode.GlobalPosition;
+                
+                enemyDirectionToTarget = enemyDirectionToTarget.Normalized();
+
+                var threatForward = -CurrentTarget.TargetNode.GlobalTransform.Basis.Z;
+                threatForward = threatForward.Normalized();
+
+                // Check whether the target position is in front of the enemy
+                float dot = enemyDirectionToTarget.Dot(threatForward);
+
+                if (dot > 0)
+                {
+                    // Project target direction onto the enemy's side/rear boundary
+                    var sideDirection = enemyDirectionToTarget - threatForward * dot;
+
+                    sideDirection = sideDirection.Normalized();
+
+                    // Keep the original distance from the enemy
+                    float distance = (NextPathPosition - CurrentTarget.TargetNode.GlobalPosition).Length();
+                    
+                    Body.NavAgent3D.TargetPosition = CurrentTarget.TargetNode.GlobalPosition + sideDirection * distance;
+                }
+
+                vector3 = Body.VelocityController.GetAngularVelocity(
+                    Body.GlobalTransform, NextPathPosition);
+            }
+
+        return vector3;
     }
 
-    public Vector3 GetEvadeAngularVelocity(Transform3D currentTransform)
-    {
-
-        var toPursuer = Movable.Position - Body.Position;
-
-        var pursuerSpeed = Movable.StatManager.GetStat(GlobalStatNames.Speed).CurrentValue;
-        float LookAheadTime = toPursuer.Length() / (pursuerSpeed + velocityController.Stats[GlobalStatNames.Speed].CurrentValue);
-
-        var targetPosition = Movable.Velocity + Movable.Position * LookAheadTime;
-
-        return velocityController.GetAngularVelocity(currentTransform, targetPosition);
-    }
-
-    public override void Enter(IMovable body)
+    public override void Enter(IMovable3D body)
     {
         base.Enter(body);
+        body.NavAgent3D.AvoidanceEnabled = true;
+        body.NavObstacle3D.AvoidanceEnabled = false;
+        SafeDistance = Body.VelocityController.TurnDistance * 3;
+        UpdateTargetPosition();
+        MoveStateExited += Body.OnExitPhysicsMoveState;
         // Optionally: play a walking or moving animation.
+    }
+
+
+    protected override void UpdateTargetPosition()
+    {
+        var away = CurrentTarget.TargetNode.GlobalPosition.DirectionTo(Body.GlobalPosition);
+        away = Body.GlobalPosition + away * SafeDistance;
+        
+        var enemyDirectionToTarget = CurrentTarget.TargetNode.GlobalPosition.DirectionTo(away);
+                
+        enemyDirectionToTarget = enemyDirectionToTarget.Normalized();
+
+        var threatForward = -CurrentTarget.TargetNode.GlobalTransform.Basis.Z;
+        threatForward = threatForward.Normalized();
+
+        // Check whether the target position is in front of the enemy
+        float dot = enemyDirectionToTarget.Dot(threatForward);
+
+        if (dot > 0)
+        {
+            // Project target direction onto the enemy's side/rear boundary
+            var sideDirection = enemyDirectionToTarget - threatForward * dot;
+
+            sideDirection = sideDirection.Normalized();
+
+            // Keep the original distance from the enemy
+            float distance = (NextPathPosition - CurrentTarget.TargetNode.GlobalPosition).Length();
+            
+            away = CurrentTarget.TargetNode.GlobalPosition + sideDirection * distance;
+        }
+
+
+        Body.NavAgent3D.TargetPosition = away;
     }
 
     public override void Exit()
     {
         base.Exit();
-        InvokwMoveStateExited(new OrderQueue.Target(Movable));
+        InvokeMoveStateExited(new OrderQueue.Target(CurrentTarget.TargetNode));
+        MoveStateExited -= Body.OnExitPhysicsMoveState;
     }
 
-    public override State<IMovable> ProcessState(double delta)
+    public override Type ProcessState(double delta)
     {
         CalculateAngularVelocity();
-        return CalculateLinearVelocity();
+        CalculateLinearVelocity();
+        return ProcessTransition();
     }
 
-    float ang = 0;
-
-    private State<IMovable> CalculateLinearVelocity()
+    protected override void CalculateLinearVelocity()
     {
-        Vector3 dir = Body.GlobalTransform.Basis * Vector3.Forward;
-        Vector3 toTarget = Movable.Position - Body.GlobalPosition;
+        base.CalculateLinearVelocity();
+    }
 
-        // Prevent tiny jitter if already at target
-        var len = toTarget.Length();
-        if(len < 5)
-            GD.Print("T pos " + Movable.Position + " B pos " + Body.GlobalPosition + " " + len + " " + ang);
-        if (len < velocityController.Stats[GlobalStatNames.Tolerance].CurrentValue)
+    Type ProcessTransition()
+    {
+        // will need to check if target is alive
+        if(CurrentTarget.TargetNode == null)
         {
-            Body.Velocity = Vector3.Zero;
-            Body.OrderQueue.NextTarget();
-            if (!Body.OrderQueue.HasTarget)
-                return new IdleState(Body);
-            return new PhysicsEvadeState(Movable, ObstacleDetectionComponent, velocityController);
-        }
-        var speed = len / 0.6f;
-        speed = Mathf.Min(speed, velocityController.Stats[GlobalStatNames.Speed].CurrentValue);
+            NextTarget();
 
-        Body.Velocity = dir.Normalized() * speed;
-        return this;
+            if (!HasTarget)
+                return typeof(IdleState3D);
+
+            return CurrentTarget.TargetNode != null
+                ? typeof(FighterAttackState)
+                : typeof(PhysicsMoveState);
+        }
+
+        if (Body.GlobalPosition.DistanceTo(CurrentTarget.TargetNode.Position) > SafeDistance)
+            return typeof(FighterAttackState);
+
+        // update target position if changed
+        if(Body.NavAgent3D.TargetPosition != CurrentTarget.TargetNode.Position)
+            UpdateTargetPosition();
+        
+        return GetType();
+    }
+
+    public override void Initialize(object[] data)
+    {
+        base.Initialize(data);
+    }
+
+    public override string ToString()
+    {
+        stringBuilder.Clear();
+        stringBuilder.AppendLine(base.ToString());
+        stringBuilder.AppendLine($"NextPathPosition: {NextPathPosition}");
+        return stringBuilder.ToString();
     }
 }

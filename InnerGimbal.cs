@@ -26,12 +26,17 @@ public partial class InnerGimbal : Node3D
         }
         if(inputEvent is InputEventMouseMotion motion && drag){
                 //GlobalRotate(new Vector3(1,0,0), Mathf.Deg2Rad(motion.Relative.y*RotationSpeed));
-                RotateX(Mathf.DegToRad(motion.Relative.Y*RotationSpeed));
-                var rot = RotationDegrees;
-                rot.X = Mathf.Clamp(rot.X, -80,80);
-                RotationDegrees = rot;
+                RotateByRad(Mathf.DegToRad(motion.Relative.Y*RotationSpeed));
         }
     } 
+
+    public void RotateByRad(float radAngle)
+    {
+        RotateX(radAngle);
+        var rot = RotationDegrees;
+        rot.X = Mathf.Clamp(rot.X, -80,80);
+        RotationDegrees = rot;
+    }
 
      public override void _Process(double delta)
     {

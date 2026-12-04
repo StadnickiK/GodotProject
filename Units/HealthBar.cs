@@ -35,7 +35,7 @@ public partial class HealthBar : ProgressBar
     }
 
 
-    public void Update(IStat stat, bool visible = true)
+    public void Update(IStat<float> stat, bool visible = true)
     {
         Visible = visible;
         MinValue = stat.MinValue;

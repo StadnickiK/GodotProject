@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Diagnostics.Tracing;
 
 public partial class Camera : Godot.Camera3D
 {
@@ -44,6 +45,11 @@ public partial class Camera : Godot.Camera3D
 		var temp = Transform;
 		temp.Origin += position;
 		Transform = temp;
+	}
+
+	public void SetZoom(float zoom)
+	{
+		Position = new Vector3(0, 0, zoom);
 	}
 	//  // Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)

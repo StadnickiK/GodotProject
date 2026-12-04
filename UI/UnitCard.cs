@@ -40,8 +40,8 @@ public partial class UnitCard : Control, IUpdateStat
 		if (Unit != null) Unit.StatManager.StatChanged -= UpdateStat;
 		Unit = unit;
 		unit.StatManager.StatChanged += UpdateStat;
-		var health = unit.GetStat(GlobalStatNames.Health);
-		var shield = unit.GetStat(GlobalStatNames.Shield);
+		var health = unit.StatManager.GetStat<float>(GlobalStatNames.Health);
+		var shield = unit.StatManager.GetStat<float>(GlobalStatNames.Shield);
 		UpdateCard(health, shield);
 	}
 
@@ -50,12 +50,12 @@ public partial class UnitCard : Control, IUpdateStat
 		if (statManager != null) statManager.StatManager.StatChanged -= UpdateStat;
 		statManager = unit;
 		unit.StatManager.StatChanged += UpdateStat;
-		var health = statManager.StatManager.GetStat(GlobalStatNames.Health);
-		var shield = statManager.StatManager.GetStat(GlobalStatNames.Shield);
+		var health = statManager.StatManager.GetStat<float>(GlobalStatNames.Health);
+		var shield = statManager.StatManager.GetStat<float>(GlobalStatNames.Shield);
 		UpdateCard(health, shield);
 	}
 
-	void UpdateCard(IStat health, IStat shield = null)
+	void UpdateCard(IStat<float> health, IStat<float> shield = null)
 	{
 		Modulate = new Color(1, 1, 1, 1);
 		Progress.Hide();
@@ -92,8 +92,9 @@ public partial class UnitCard : Control, IUpdateStat
 	{
 	}
 
-	public void UpdateStat(IStat stat)
+	public void UpdateStat(IStat s)
 	{
+		var stat = Unit.StatManager.GetStat<float>(s.Name);
 		switch (stat.Name)
 		{
 			case "Shield":
@@ -105,13 +106,13 @@ public partial class UnitCard : Control, IUpdateStat
 		}
 	}
 
-	void UpdateShield(IStat stat)
+	void UpdateShield(IStat<float> stat)
 	{
 		Shield.MinValue = stat.MinValue;
 		Shield.MaxValue = stat.MaxValue;
 		Shield.Value = stat.CurrentValue;
 	}
-	void UpdateHealth(IStat stat)
+	void UpdateHealth(IStat<float> stat)
 	{
 		if (stat.CurrentValue <= stat.MinValue)
 		{

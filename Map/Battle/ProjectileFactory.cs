@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public partial class ProjectileFactory : Node3D
 {
-    Node3DPool LaserPool { get; set; }
+    public Dictionary<string, Node3DPool> NodePools { get; set; }
 
     public WorldCursorControl WorldCursorControl { get; set; }
 
@@ -13,34 +13,31 @@ public partial class ProjectileFactory : Node3D
 
     public IDamageCalculator DamageCalculator { get; set; }
 
+    public static ProjectileFactory Instance { get; protected set; }
+
     public override void _Ready()
     {
         base._Ready();
-        LaserPool = GetNode<Node3DPool>("LaserPool");
+        // NodePools.Add("Laser", GetNode<Node3DPool>("LaserPool"));
+        Instance = this;
+        NodePools = Data.Instance.Pools[GlobalPoolNames.ProjectilePoolName].Node3DPools;
     }
 
-    public IProjectile CreateLaser(Vector3 position, ITargetable target)
+    public IProjectile GetProjectile(string type, Vector3 position, ITargetable target)
     {
-        var projectile = GetLaser(ProjectileParent, position);
-        projectile.Shoot(position, target, Vector3.Zero);
-        // ConnectSignals(projectile);
+        var projectile = (IProjectile)NodePools[type].GetNode(ProjectileParent);
+        projectile.Shoot(position, target, Vector3.Zero, Vector3.Zero);
+        ConnectSignals(projectile);
         // Unit3D.LoadUnit(projectileData);
         // Unit3D.UpdateModel(ModelLoader.GetMeshInstance3D(unit.ModelName).Mesh, ModelLoader.GetCollisionShape3D(unit.ModelName).Shape);
         return projectile;
     }
 
-    public IProjectile GetLaser(Node parent, Vector3 position)
+    public IProjectile GetProjectile(string type, Vector3 position, ITargetable target, Vector3 direction, Vector3 spread)
     {
-        var laser = (IProjectile)LaserPool.GetNode3D(parent, position);
-        ConnectSignals(laser);
-        return laser;
-    }
-
-    public IProjectile GetProjectile(string type, Vector3 position, ITargetable target)
-    {
-        var projectile = GetLaser(ProjectileParent, position);
-        projectile.Shoot(position, target, Vector3.Zero);
-        // ConnectSignals(projectile);
+        var projectile = (IProjectile)NodePools[type].GetNode(ProjectileParent);
+        projectile.Shoot(position, target, direction, spread);
+        ConnectSignals(projectile);
         // Unit3D.LoadUnit(projectileData);
         // Unit3D.UpdateModel(ModelLoader.GetMeshInstance3D(unit.ModelName).Mesh, ModelLoader.GetCollisionShape3D(unit.ModelName).Shape);
         return projectile;

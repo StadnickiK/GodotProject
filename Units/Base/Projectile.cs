@@ -9,7 +9,12 @@ public partial class Projectile : Area3D, IProjectile, ISavingNode
 
     public CollisionObject3D CollisionObject3D { get; set; }
 
+    CollisionShape3D CollisionShape3D { get; set; }
+
     public MeshInstance3D MeshInstance3D { get; set; }
+
+    uint SavedLayer = 0;
+    uint SavedMask = 0;
 
     [Export]
     public int TopVelocity { get; set; } = 10;
@@ -26,7 +31,9 @@ public partial class Projectile : Area3D, IProjectile, ISavingNode
     public override void _Ready()
     {
         MeshInstance3D = GetNode<MeshInstance3D>("MeshInstance3D");
+        CollisionShape3D = GetNode<CollisionShape3D>("CollisionShape3D");
     }
+
 
 
     public void Shoot(Vector3 from, Vector3 to, Vector3 direction)
@@ -52,7 +59,7 @@ public partial class Projectile : Area3D, IProjectile, ISavingNode
         time += delta;
     }
 
-    public void Shoot(Vector3 from, ITargetable to, Vector3 direction)
+    public void Shoot(Vector3 from, ITargetable to, Vector3 direction, Vector3 Spread)
     {
         LinearVelocity = (to.GlobalPosition - from).Normalized() * TopVelocity;
         LookAt(to.GlobalPosition);
@@ -66,7 +73,25 @@ public partial class Projectile : Area3D, IProjectile, ISavingNode
     }
 
     public void BeforeSave()
-    {}
+    {
+        Hide();   
+        SavedLayer = CollisionLayer;
+        SavedMask = CollisionMask;
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Disabled); 
+        CollisionShape3D?.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
+    }
+
+    public void BeforeRent()
+    {
+        CollisionLayer = SavedLayer;
+        CollisionMask = SavedMask;
+        //Node3D.SetDeferred("disabled", false);
+        //Node3D.ProcessMode = ProcessModeEnum.Inherit;
+        CollisionShape3D?.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Inherit);
+    }
 
     public void _on_body_entered(Node node)
     {

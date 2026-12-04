@@ -5,10 +5,14 @@ public partial class UnitFactory : NodeFactoryBase<Unit3D>, IProjectileFactory
 {
     Node3DPool ArmyPool { get; set; }
 
+    public Node3DPool ShieldPool { get; private set; }
+
     public WorldCursorControl WorldCursorControl { get; set; }
     public ProjectileFactory ProjectileFactory { get; set; }
 
     public DrawingLines3DController DrawingLines3D { get; set; }
+
+    public HashSet<IUnit3D> ActiveUnits { get; set; } = new();
 
     PackedScene packedScene;
 
@@ -20,13 +24,14 @@ public partial class UnitFactory : NodeFactoryBase<Unit3D>, IProjectileFactory
     {
         base._Ready();
         ArmyPool = GetNode<Node3DPool>("UnitPool");
+        ShieldPool = GetNode<Node3DPool>("ShieldPool");
         packedScene = (PackedScene)ResourceLoader.Load(ScenePaths.Instance.Squad3DPath);
     }
 
     public IUnit3D CreateUnit(Node parent, Vector3 position, Player controller, Unit unit)
     {
         IUnit3D Unit3D;
-        if (unit.StatManager.GetStat(GlobalStatNames.ModelCount).CurrentValue > 1)
+        if (unit.StatManager.GetStat<float>(GlobalStatNames.ModelCount).CurrentValue > 1)
         {
             Unit3D = packedScene.Instantiate<Squad3D>();
             parent.AddChild(Unit3D.GetAsNode);
@@ -41,7 +46,8 @@ public partial class UnitFactory : NodeFactoryBase<Unit3D>, IProjectileFactory
 
     public IUnit3D CreateUnit(Node parent, Vector3 position, Player controller)
     {
-        var Unit3D = (Unit3D)ArmyPool.GetNode3D(parent, position);
+        var Unit3D = (Unit3D)ArmyPool.GetNode(parent);
+        Unit3D.Visible = true;
         UpdateVisibility(
             Unit3D,
             new VisibilityConroller.VisibilityStruct()
@@ -52,7 +58,9 @@ public partial class UnitFactory : NodeFactoryBase<Unit3D>, IProjectileFactory
             controller.PlayerID,
             controller.IsLocal
             );
+        Unit3D.UpdatePosition(position);
         Unit3D.Controller = controller;
+        ActiveUnits.Add(Unit3D);
         return Unit3D;
     }
 

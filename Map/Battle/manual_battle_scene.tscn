@@ -74,6 +74,9 @@ navigation_mesh = SubResource("NavigationMesh_hde5u")
 
 [node name="BattleZone" type="Area3D" parent="NavigationRegion3D" unique_id=1929974103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
 monitorable = false
 script = ExtResource("3_gnwo8")
 MinSize = Vector3(500, 1, 500)
@@ -88,6 +91,9 @@ skeleton = NodePath("../CollisionShape3D")
 
 [node name="AttackZone" type="Area3D" parent="." unique_id=1660188281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 200)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
 monitorable = false
 script = ExtResource("3_gnwo8")
 MinSize = Vector3(450, 1, 50)
@@ -104,6 +110,9 @@ skeleton = NodePath("../../NavigationRegion3D/BattleZone/CollisionShape3D")
 
 [node name="DefendZone" type="Area3D" parent="." unique_id=1854662256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -200)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
 monitorable = false
 script = ExtResource("3_gnwo8")
 MinSize = Vector3(450, 0, 50)
@@ -129,19 +138,18 @@ script = ExtResource("2_eornl")
 [node name="UnitPool" type="Node3D" parent="UnitFactory" unique_id=1704220597]
 visible = false
 script = ExtResource("2_ph0dr")
-MinAmount = 20
+MinAmount = 2
 Node3DPath = "res://Map/Battle/Unit3D.tscn"
+
+[node name="ShieldPool" type="Node3D" parent="UnitFactory" unique_id=240865706]
+visible = false
+script = ExtResource("2_ph0dr")
+Node3DPath = "res://Map/Battle/shield.tscn"
 
 [node name="ProjectileFactory" type="Node3D" parent="." unique_id=1936410459]
 process_mode = 4
 visible = false
 script = ExtResource("5_omgxu")
-
-[node name="LaserPool" type="Node3D" parent="ProjectileFactory" unique_id=1008230506]
-visible = false
-script = ExtResource("2_ph0dr")
-MinAmount = 100
-Node3DPath = "res://Data/Projectiles/GuidedMissile.tscn"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=33746258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 100, 0)

@@ -14,11 +14,14 @@ public partial class Unit : Construct, IStatManager, IDamagable
 	public string ModelName { get; set; }
 
 	[Export]
+	public string StateMachineName { get; set; }
+
+	[Export]
     public Godot.Collections.Array<Vector3> ExportBatteries { get; set; } = new Godot.Collections.Array<Vector3>();
 
 	public int ModelVolume { get; set; } = 0;
 
-	public bool HasHitpoints { get { return GetStat(GlobalStatNames.Health).CurrentValue > 0; } } 
+	public bool HasHitpoints { get { return GetIStat<float>(GlobalStatNames.Health).CurrentValue > 0; } } 
 
 	public string UnitName { get; set; }
 
@@ -33,7 +36,7 @@ public partial class Unit : Construct, IStatManager, IDamagable
 
 	public Node Stats { get; set; }
 
-	public System.Collections.Generic.List<BaseStat> StatsList { get; set; } = new List<BaseStat>();
+	//public System.Collections.Generic.List<IStat> StatsList { get; set; } = new List<IStat>();
 
 	public Turrets Turrets { get; set; }
 
@@ -61,8 +64,8 @@ public partial class Unit : Construct, IStatManager, IDamagable
 	/// </summary>
 	/// <param name="name"></param>
 	/// <returns></returns>
-	public BaseStat GetStat(string name){
-		return StatManager.GetNodeOrNull<BaseStat>(name);
+	public IStat<T> GetIStat<T>(string name){
+		return StatManager.GetStat<T>(name);
 	}
 
 	public void Damage()

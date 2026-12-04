@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://c0lhmp3fj6tkb"]
+[gd_scene format=3 uid="uid://c0lhmp3fj6tkb"]
 
 [ext_resource type="PackedScene" uid="uid://2tb1823d4u38" path="res://Menu/Background.tscn" id="1"]
 [ext_resource type="Script" uid="uid://cpb8hv2w7bk6y" path="res://Menu/ExitButton.cs" id="2"]
@@ -6,8 +6,9 @@
 [ext_resource type="Script" uid="uid://dskq2wrugl1ab" path="res://Menu/MainMenu.cs" id="4"]
 [ext_resource type="Theme" uid="uid://herq15xa5tcn" path="res://Themes/Main_Menu_theme.tres" id="5"]
 [ext_resource type="PackedScene" uid="uid://ra2e45icexeu" path="res://UI/Battle/custom_batttle_menu.tscn" id="5_biqin"]
+[ext_resource type="PackedScene" uid="uid://dnqmsi0ikglji" path="res://UI/Battle/multiplayer_menu.tscn" id="6_um3lu"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1893332536]
 custom_minimum_size = Vector2(120, 133)
 layout_mode = 3
 anchors_preset = 15
@@ -18,7 +19,7 @@ grow_vertical = 2
 script = ExtResource("4")
 metadata/_edit_use_anchors_ = true
 
-[node name="Menu" type="VBoxContainer" parent="."]
+[node name="Menu" type="VBoxContainer" parent="." unique_id=1161621024]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 1
 anchors_preset = 8
@@ -38,43 +39,53 @@ theme = ExtResource("5")
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Label" type="Label" parent="Menu"]
+[node name="Label" type="Label" parent="Menu" unique_id=767462584]
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
 text = "Title"
 horizontal_alignment = 1
 
-[node name="NewGame" type="Button" parent="Menu"]
+[node name="NewGame" type="Button" parent="Menu" unique_id=869855233]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "New Game"
 
-[node name="QuickGame" type="Button" parent="Menu"]
+[node name="QuickGame" type="Button" parent="Menu" unique_id=575493396]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Play"
 
-[node name="Skirmish" type="Button" parent="Menu"]
+[node name="Skirmish" type="Button" parent="Menu" unique_id=691953730]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Custom Battle
 "
 
-[node name="Exit" type="Button" parent="Menu"]
+[node name="Multiplayer" type="Button" parent="Menu" unique_id=823457552]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Multiplayer"
+
+[node name="Exit" type="Button" parent="Menu" unique_id=1032893802]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Exit"
 script = ExtResource("2")
 
-[node name="NewGame" parent="." instance=ExtResource("3")]
+[node name="NewGame" parent="." unique_id=557852943 instance=ExtResource("3")]
 visible = false
 layout_mode = 1
 
-[node name="CustomBatttleMenu" parent="." instance=ExtResource("5_biqin")]
+[node name="CustomBatttleMenu" parent="." unique_id=1628513924 instance=ExtResource("5_biqin")]
 visible = false
 layout_mode = 1
 
-[node name="Background" parent="." instance=ExtResource("1")]
+[node name="MultiplayerMenu" parent="." unique_id=107333645 instance=ExtResource("6_um3lu")]
+visible = false
+layout_mode = 1
+
+[node name="Background" parent="." unique_id=303753416 instance=ExtResource("1")]
 
 [connection signal="button_up" from="Menu/NewGame" to="." method="_on_NewGame_button_up"]
+[connection signal="button_up" from="Menu/Multiplayer" to="." method="_on_multiplayer_button_up"]
 [connection signal="button_up" from="Menu/Exit" to="Menu/Exit" method="_on_Exit_button_up"]

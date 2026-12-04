@@ -10,6 +10,8 @@ public partial class MainMenu : Control
 
     Label _TitleLabel = null;
 
+    MultiplayerMenu _multiplayerMenu;
+
     [Export]
     string Title = "Title";
 
@@ -24,9 +26,11 @@ public partial class MainMenu : Control
     void GetNodes(){
         _menuNode = GetNode<CanvasItem>("Menu");
         NewGameNode = GetNode<MenuPanel>("NewGame");
-        CustomBatttleMenu =  GetNode<CustomBatttleMenu>("CustomBatttleMenu");    
+        CustomBatttleMenu =  GetNode<CustomBatttleMenu>("CustomBatttleMenu");
+        _multiplayerMenu = GetNode<MultiplayerMenu>("MultiplayerMenu"); 
         NewGameNode.CloseButton.ButtonUp += _on_ShowMainMenu;
         CustomBatttleMenu.CloseButton.ButtonUp += _on_ShowMainMenu;
+        _multiplayerMenu.CloseButton.ButtonUp += _on_ShowMainMenu;
         Skirmish = _menuNode.GetNode<Button>("Skirmish");
         Skirmish.ButtonUp += _on_CustomBattle_button_up;
         QuickGame = _menuNode.GetNode<Button>("QuickGame");
@@ -50,6 +54,12 @@ public partial class MainMenu : Control
         CustomBatttleMenu.Show();
     }
 
+    void _on_multiplayer_button_up()
+    {
+        _menuNode.Hide();
+        _multiplayerMenu.Show();
+    }
+
     void _on_ShowMainMenu()
     {
         _menuNode.Show();
@@ -59,6 +69,7 @@ public partial class MainMenu : Control
     {
         ConnectMainMenu(game);
         CustomBatttleMenu.Initialize(data);
+        _multiplayerMenu.MultiplayerTabs.CustomLANBattle.PlayerContainerControler.Initialize(Data.Instance);
         
     }
 

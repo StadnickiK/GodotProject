@@ -11,7 +11,7 @@ public partial class Game : Node3D
 
 	PackedScene _campaignScene;
 
-	PackedScene _PlayerScene = (PackedScene)ResourceLoader.Load(ScenePaths.Instance.PlayerScene);
+	// PackedScene _PlayerScene = (PackedScene)ResourceLoader.Load(ScenePaths.Instance.PlayerScene);
 
 	GameLogger gameLogger = GameLogger.Instance;
 
@@ -21,7 +21,7 @@ public partial class Game : Node3D
 
 	World _curerentWorld = null;
 
-	ManualBattleScene manualBattleScene = null;
+	EnetLobby Lobby;
 
 	private static IGameScene _instance;
     public static IGameScene Instance
@@ -39,9 +39,26 @@ public partial class Game : Node3D
 		gameLogger.LogInfo("Game node ready");
 		Data = GetNode<Data>("Data");
 		mainMenu = GetNode<MainMenu>("MainMenu");
+		Lobby = GetNode<EnetLobby>("Lobby");
 		mainMenu.NewGameNode.LoadGameResources(Data.Resources);
 		mainMenu.InitializeMainMenu(this, Data);
+		// Lobby.AddNewPlayer += AddPlayer;
+		// Lobby.RemovePlayer += RemovePlayer;
 	}
+
+	// Player AddPlayer(string name)
+	// {
+	// 	var player = _PlayerScene.Instantiate<Player>();
+	// 	player.Name = name;
+	// 	PlayerContainer.AddChild(player);
+	// 	return player;
+	// }
+
+	// Player RemovePlayer(string name)
+	// {
+	// 	PlayerContainer.GetNode(name).QueueFree();
+	// 	return null;
+	// }
 
 	public static PackedScene LoadScene(string path)
     {
@@ -92,7 +109,7 @@ public partial class Game : Node3D
 	public void _on_Skirmish_ButtonUp()
     {
 		LoadManualBattleScene();
-        manualBattleScene = _manualBattleScene.Instantiate<ManualBattleScene>();
+        var manualBattleScene = _manualBattleScene.Instantiate<ManualBattleScene>();
 		// var Attackers = new System.Collections.Generic.List<IEnterCombatBase>();
 		// var Defenders = new System.Collections.Generic.List<IEnterCombatBase>();
 		// foreach (var item in mainMenu.CustomBatttleMenu.PlayerContainerControler.CustomBattlePlayerContainers)
@@ -143,14 +160,9 @@ public partial class Game : Node3D
 	{
 		GetTree().Paused = false;
 		mainMenu = (MainMenu)_mainMenuScene.Instantiate();
-		if(_curerentWorld != null)
-        {
-            _curerentWorld.QueueFree();
-        }
-        else
-        {
-            manualBattleScene.QueueFree();
-        }
+
+        _curerentWorld?.FreeWorld();
+
 		AddChild(mainMenu);
 		mainMenu.NewGameNode.LoadGameResources(Data.Resources);
 		mainMenu.InitializeMainMenu(this, Data);

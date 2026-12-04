@@ -29,17 +29,21 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
 
     public Node GetAsNode { get {return this;} }
 
+    public List<Unit3D> Unit3Ds { get; set; } = new();
+
     public InputController InputController { get; set; }
 
     public IMovableState MovableState { get; set; } = IMovableState.Movement;
 
-    StateMachine StateMachine { get; set; }
+    GenericStateMachine<IMovable3D> StateMachine { get; set; }
     public OrderQueue OrderQueue { get; set; }
     public Vector3 Velocity { get => LinearVelocity; set => LinearVelocity = value; }
 
     public SelectionCircleControler Selection { get; set; }
 
     public HealthBar3D HealthBar { get; set; }
+
+    public Unit3dDebug Unit3dDebug { get; set; }
 
     public StatManager StatManager { get; set; }
 
@@ -57,6 +61,8 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
 
     public NavAgent3d NavAgent3D { get; set; }
 
+    public NavObstacle3d NavObstacle3D { get; set; }
+
     public event Node3DPool.SaveNodeEventHandler SaveNode;
     public event DrawingLines3DController.SpawnOrderMarkersHandler SpawnMarkers;
     public event DrawingLines3DController.SpawnOrderMarkersHandler ClearMarkers;
@@ -70,14 +76,15 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
     public VelocityController VelocityController { get; private set; }
 
 
+    uint SavedLayer = 0;
+    uint SavedMask = 0;
+
     public override void _Ready()
     {
         GetNodes();
         UpdateController();
-        StateMachine.Body = this;
-        StateMachine.Enter(new IdleState(this));
         TurretControl.Source = this;
-        InputController.Initialize(this, this, Shield);
+        InputController.Initialize(this, this);
         NavAgent3D.VelocityComputed += OnVelocityComputed;
         //NavAgent3D.PathChanged += OnPathChanged;
         NavAgent3D.NavigationFinished += OnNavigationFinished;
@@ -126,17 +133,17 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
         VisibilityConroller = GetNode<VisibilityConroller>("VisibilityConroller");
         InputController = GetNode<InputController>("InputController");
         OrderQueue = GetNode<OrderQueue>("TargetManager");
-        StateMachine = GetNode<StateMachine>("StateMachine");
         Selection = GetNode<SelectionCircleControler>("Selection");
         HealthBar = GetNode<HealthBar3D>("HealthBar");
         TurretControl = GetNode<TurretControl>("TurretControl");
-        Shield = GetNode<Shield>("Shield");
         StatManager = GetNode<StatManager>("StatManager");
         DeathController = GetNode<DeathController>("DeathController");
         SimpleFireControl = GetNode<SimpleFireControl>("SimpleFireControl");
         // ObstacleAvoidance = GetNode<ObstacleDetectionComponent>("ObstacleDetectionComponent");
         VelocityController = GetNode<VelocityController>("VelocityController");
         NavAgent3D = GetNode<NavAgent3d>("NavigationAgent3D");
+        NavObstacle3D = GetNode<NavObstacle3d>("NavigationObstacle3D");
+        Unit3dDebug = GetNode<Unit3dDebug>("Unit3dDebug");
 
     }
 
@@ -145,8 +152,21 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
         StatManager.CloneStats(unit);
         StatManager.ConnectStatListeners(this);
         StatManager.UpdateListeners();
-        if (Shield != null)
-            Shield.StatManager = StatManager;
+        VelocityController.Initialize(this, StatManager, GetUnitSize());
+    }
+
+    public void LoadShield(UnitFactory unitFactory, IStatManager unit)
+    {
+        if (!StatManager.HasStat(GlobalStatNames.Shield))
+            return;
+        Shield = unitFactory.ShieldPool.GetNode<Shield>();
+        Shield.GetParent()?.RemoveChild(Shield);
+        if(Shield.GetParent() == null) AddChild(Shield);
+        Shield.InitShield(StatManager);
+        InputController.Initialize(Shield);
+        var meshSize = MeshInstance3D.Mesh.GetAabb().Size;
+        var size = meshSize.Z > meshSize.X ? meshSize.Z : meshSize.X;
+        Shield.UpdateRadius(size);
     }
 
     public void ChangeMovableState(IMovableState movableState)
@@ -216,33 +236,36 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
 
     void EnterState(OrderQueue.Target target)
     {
-        State<IMovable> state;
         switch (MovableState)
         {
             case IMovableState.Placement:
                 SetPosition(target.Point);
                 break;
             default:
-                NavAgent3D.TargetPosition = target.Point;
+                // NavAgent3D.TargetPosition = target.Point;
                 // if(target.TargetNode is IMovable movable)
                 //     state = new PhysicsPursuitState(movable, ObstacleAvoidance, VelocityController);
                 // else
                 //var pos = NavAgent3D.GetNextPathPosition();
                 // state = new PhysicsMoveState(new OrderQueue.Target(pos), NavAgent3D, VelocityController);
-                state = new PhysicsMoveState(target, NavAgent3D, VelocityController);
                 // state.MoveStateExited += OnExitPhysicsMoveState;
                 SimpleFireControl.Start();
-                StateMachine.Enter(state);
+                StateMachine.Evaluate();
                 SpawnMarkers?.Invoke(this);
             break;
         }
     }
 
 
-    void OnExitPhysicsMoveState(OrderQueue.Target target)
+    public void OnExitPhysicsMoveState(OrderQueue.Target target)
     {
-        ClearMarkers?.Invoke(this);
-        SimpleFireControl.Stop();
+        if(OrderQueue.currentTarget == target && OrderQueue.Count <= 1)
+        {
+            ClearMarkers?.Invoke(this);
+            SimpleFireControl.Stop();
+        }
+        else       
+            SpawnMarkers?.Invoke(this);
     }
     double time = 0;
 
@@ -266,16 +289,18 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
         //Vector3 newVelocity = GlobalPosition.DirectionTo(nextPathPosition) * VelocityController.Stats[GlobalStatNames.Speed].CurrentValue;
         if (NavAgent3D.AvoidanceEnabled)
         {
-            NavAgent3D.Velocity = LinearVelocity;
+            StateMachine?.Update(delta);
+            //NavAgent3D.Velocity = LinearVelocity;
             // LinearVelocity = newVelocity;
             // NavAgent3D.Velocity = newVelocity;
         }
         else
         {
+            StateMachine?.Update(delta);
             OnVelocityComputed(LinearVelocity);
         }
 
-        if(Selection.Visible && time > 0.2 && MovableState == IMovableState.Movement)
+        if(Selection.Visible && time > 0.2 && MovableState == IMovableState.Movement && Velocity != Vector3.Zero)
         {
             SpawnMarkers?.Invoke(this);
             time = 0;
@@ -295,8 +320,6 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
     //     EnterState(new OrderQueue.Target(destination));
     //     if(Selection.Visible) SpawnMarkers?.Invoke(this);
     // }
-
-
 
     public void UpdateVelocity(Vector3 linearVelocity, Vector3 angularVelocity)
     {
@@ -321,14 +344,14 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
         var size = meshSize.Z > meshSize.X ? meshSize.Z : meshSize.X;
         Selection.Size = new Vector2(size, size);
         HealthBar.UpdatePosition(meshSize);
-        Shield.UpdateRadius(size);
+        
         SimpleFireControl.UpdateEmitters(unit.ModelData.FireEmitters, 2f);
         if (StatManager.HasStat("FireLifetime"))
             {
-                SimpleFireControl.UpdateEmitters(unit.ModelData.FireEmitters, StatManager.GetStatCurrentValue("FireLifetime"));
+                SimpleFireControl.UpdateEmitters(unit.ModelData.FireEmitters, StatManager.GetStatCurrentValue<float>("FireLifetime"));
             }else
                 SimpleFireControl.UpdateEmitters(unit.ModelData.FireEmitters);
-        TurretControl.InitTurrets(unit);
+        TurretControl.InitTurrets(unit, this);
     }
 
     public void Damage()
@@ -343,16 +366,52 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
 
     public void BeforeSave()
     {
+        Visible = false;
+        SavedLayer = CollisionLayer;
+        SavedMask = CollisionMask;
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        InputController?.DisconnectShield(Shield);
+        Shield?.InvokeSaveNode();
+        Shield = null;
         OrderQueue?.ClearTargets();
-        StateMachine?.Enter(new IdleState(this));
+        StateMachine?.InvokeSaveNode();
+        StateMachine = null;
+        CollisionShape3D?.SetDeferred(CollisionShape3D.PropertyName.Disabled, true);
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Disabled);
+        NavAgent3D.AvoidanceEnabled = false;
+        NavObstacle3D.AvoidanceEnabled = false;
+    }
+
+    public void BeforeRent()
+    {
+        Visible = true;
+        CollisionLayer = SavedLayer;
+        CollisionMask = SavedMask;
+        //Node3D.SetDeferred("disabled", false);
+        //Node3D.ProcessMode = ProcessModeEnum.Inherit;
+        CollisionShape3D?.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Inherit);
+        NavObstacle3D.AvoidanceEnabled = true;
+    }
+
+    void UpdateStateMachine(GenericStateMachine<IMovable3D> genericStateMachine)
+    {
+        
+        StateMachine = genericStateMachine;
+        StateMachine.Initialize(this);
+        Tools.ReparentNode(genericStateMachine, this);
+        StateMachine.Enter(StateMachine.BaseState);
     }
 
     public void Initialize(UnitFactory unitFactory, Node parent, Vector3 position, Player controller, Unit unit)
     {
         unitFactory.ConnectSignals(this);
+        UpdateStateMachine(Data.Instance.Pools[GlobalPoolNames.StateMachinePoolName].Rent<GenericStateMachine<IMovable3D>>(unit.StateMachineName));
         LoadUnit(unit);
         ProjectileFactory = unitFactory.ProjectileFactory;
         UpdateModel(unit);
+        LoadShield(unitFactory, unit);
         // ObstacleAvoidance.Initialize(
         //     this, 
         //     GetUnitSize(), 
@@ -363,18 +422,22 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
         InputController.Drag += unitFactory.UnitDragHandler.OnDrag;
         InputController.Drag -= unitFactory.WorldCursorControl.OnDrag;
         InputController.Drag += unitFactory.WorldCursorControl.OnDrag;
+        Unit3dDebug.Initialize(this, StateMachine);
     }
 
     public void Initialize(Node parent, Vector3 position, Player controller,Unit unit)
     {
         LoadUnit(unit);
         UpdateModel(unit);
+        UpdateStateMachine(Data.Instance.Pools[GlobalPoolNames.StateMachinePoolName].Rent<GenericStateMachine<IMovable3D>>(unit.StateMachineName));
+        
         // ObstacleAvoidance.Initialize(
         //     this, 
         //     GetUnitSize(), 
         //     VelocityController.Stats[GlobalStatNames.Speed].CurrentValue, 
         //     VelocityController.Stats[GlobalStatNames.RotationSpeed].CurrentValue);
         NavAgent3D.Initialize(this, GetUnitSize(), StatManager);
+        Unit3dDebug.Initialize(this, StateMachine);
     }
 
     public void Select()
@@ -397,5 +460,7 @@ public partial class Unit3D : RigidBody3D, IUnit3D, IProjectileFactory, IDamagab
         GlobalTransform = new Transform3D(GlobalBasis, position);
         GlobalRotation = new Vector3(0, yRotation, 0);
     }
+
+
 
 }

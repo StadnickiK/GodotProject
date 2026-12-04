@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bnt4836lhqnj2"]
+
+[ext_resource type="Script" uid="uid://1cvfwckb2i4g" path="res://World/Node3DPool.cs" id="1_dwch5"]
+
+[node name="Node3DPool" type="Node3D" unique_id=1983285610]
+script = ExtResource("1_dwch5")

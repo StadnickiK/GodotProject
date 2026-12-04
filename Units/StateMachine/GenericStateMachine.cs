@@ -3,10 +3,17 @@ using System;
 using System.Collections.Generic;
 
 
-public partial class GenericStateMachine<T> : Node
+public partial class GenericStateMachine<T> : Node, ISavingNode
 {
     private State<T> _currentState;
+
+    public State<T> BaseState { get; set; }
+
+    public event Node3DPool.SaveNodeEventHandler SaveNode;
+
     public T Body { get; set; }
+
+    public StatePool<T> StatePool { get; private set; } = new();
 
     public GenericStateMachine(){}
 
@@ -18,76 +25,57 @@ public partial class GenericStateMachine<T> : Node
 
     public State<T> CurrentState { set {_currentState = value;} get { return _currentState;}}
 
+    public Node GetAsNode { get {return this;} }
+
     public void Enter(State<T> state) { state.Enter(Body); CurrentState = state; }
 
-    public override void _Process(double delta)
-    {
-        Update(delta);
-    }
-
+    // public override void _Process(double delta)
+    // {
+    //     if(Body != null) Update(delta);
+    // }
 
     public void Update(double delta)
     {
         // Process the current state and possibly get a new state.
-        State<T> newState = _currentState.ProcessState(delta);
+        var stateType = _currentState.ProcessState(delta);
 
         // If a state transition is triggered...
-        if (newState.GetType() != _currentState.GetType())
+        if (stateType != _currentState.GetType())
         {
             // Exit the current state.
             _currentState.Exit();
 
             // Switch to the new state.
-            _currentState = newState;
+            _currentState = StatePool.Rent(stateType);
 
             // Enter the new state.
             _currentState.Enter(Body);
         }
     }
-}
 
-public partial class State<T>
-{
-    protected T Body;
-
-    public delegate void MoveStateExitedEventHandler(OrderQueue.Target target);
-
-    public event MoveStateExitedEventHandler MoveStateExited;
-
-    protected void InvokwMoveStateExited(OrderQueue.Target target)
+    public void InvokeSaveNode()
     {
-        MoveStateExited?.Invoke(target);
+        SaveNode?.Invoke(this);
     }
 
-    /// <summary>
-    /// Called when the state is entered.
-    /// </summary>
-    public virtual void Enter(T body)
+    public virtual void BeforeSave()
+    {
+        Body = default;
+        CurrentState = default;
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Disabled);
+    }
+
+    public virtual void BeforeRent()
+    {
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Inherit);
+    }
+
+    public virtual void Evaluate()
+    {}
+
+    public virtual void Initialize(T body)
     {
         Body = body;
+        CurrentState = BaseState;
     }
-
-    /// <summary>
-    /// Called when the state is exited.
-    /// </summary>
-    public virtual void Exit() { }
-
-    /// <summary>
-    /// Processes the state logic.
-    /// Return a new state (or the same state) to indicate if a state change is required.
-    /// </summary>
-    public virtual State<T> ProcessState(double delta) { return this; }
 }
-
-// public partial class MovableState : State
-// {
-//     //new protected IMovable Body;
-
-//     /// <summary>
-//     /// Called when the state is entered.
-//     /// </summary>
-//     // public virtual void Enter(IMovable body)
-//     // {
-//     //     Body = body;
-//     // }
-// }

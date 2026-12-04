@@ -72,36 +72,37 @@ public partial class SimpleAttackBattery : Node3D, ISimpleAttackBattery, IMapObj
 
     public virtual void Shoot(int batteryId)
     {
-        var projectile = ProjectileFactory.CreateLaser(Batteries[batteryId].GlobalPosition, CurrentTarget);
+        var projectile = ProjectileFactory.GetProjectile(Projectile, Batteries[batteryId].GlobalPosition, CurrentTarget);
         projectile.Source = Source;
         //Batteries[currentBattery].AddChild(projectile.GetAsNode);
     }
 
     public virtual void BatteryFire(double delta)
     {
-        if (currentTime >= Reload && CurrentTarget != null)
-        {
-            if (batteryTimer >= shotDelay * currentBattery) {
-                if (currentBattery == Batteries.Count-1)
-                {
-                    Shoot(currentBattery);
-                    currentBattery = 0;
-                    currentTime = batteryTimer;
-                    batteryTimer = 0;
+        if(Batteries.Count > 0)
+            if (currentTime >= Reload && CurrentTarget != null)
+            {
+                if (batteryTimer >= shotDelay * currentBattery) {
+                    if (currentBattery == Batteries.Count-1)
+                    {
+                        Shoot(currentBattery);
+                        currentBattery = 0;
+                        currentTime = batteryTimer;
+                        batteryTimer = 0;
+                    }
+                    else
+                    {
+                        Shoot(currentBattery);
+                        currentBattery++;
+                    }
+                } else {
+                    batteryTimer += delta;
                 }
-                else
-                {
-                    Shoot(currentBattery);
-                    currentBattery++;
-                }
-            } else {
-                batteryTimer += delta;
             }
-        }
-        else
-        {
-            currentTime += delta;
-        }
+            else
+            {
+                currentTime += delta;
+            }
     }
 
     public override void _Process(double delta)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://dtwjs6kflab87"]
+[gd_scene format=3 uid="uid://dtwjs6kflab87"]
 
 [ext_resource type="Script" uid="uid://dout6ctjbsc0b" path="res://Units/HealthBar3D.cs" id="1_hee6m"]
 [ext_resource type="Script" uid="uid://dqo1jcoebeuwy" path="res://Units/HealthBar.cs" id="2_7dljd"]
@@ -27,18 +27,18 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="HealthBar" type="Node3D"]
+[node name="HealthBar" type="Node3D" unique_id=1799936402]
 script = ExtResource("1_hee6m")
 
-[node name="Sprite3D" type="Sprite3D" parent="."]
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=3390392]
 billboard = 1
 texture = SubResource("ViewportTexture_qeusx")
 
-[node name="SubViewport" type="SubViewport" parent="."]
+[node name="SubViewport" type="SubViewport" parent="." unique_id=1227289966]
 transparent_bg = true
 size = Vector2i(4096, 400)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="SubViewport"]
+[node name="VBoxContainer" type="VBoxContainer" parent="SubViewport" unique_id=37830640]
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 200.0
@@ -46,7 +46,7 @@ grow_horizontal = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Health" type="ProgressBar" parent="SubViewport/VBoxContainer"]
+[node name="Health" type="ProgressBar" parent="SubViewport/VBoxContainer" unique_id=1391608423]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_vertical = 3
@@ -56,7 +56,7 @@ value = 50.0
 show_percentage = false
 script = ExtResource("2_7dljd")
 
-[node name="Shield" type="ProgressBar" parent="SubViewport/VBoxContainer"]
+[node name="Shield" type="ProgressBar" parent="SubViewport/VBoxContainer" unique_id=1857285944]
 visible = false
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2

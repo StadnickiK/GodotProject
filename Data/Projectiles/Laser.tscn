@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://foaowwp8fi5b"]
+[gd_scene format=3 uid="uid://foaowwp8fi5b"]
 
 [ext_resource type="Script" uid="uid://puuil4t530a6" path="res://Map/Battle/Laser.cs" id="1_1gj8b"]
 [ext_resource type="Shader" uid="uid://qqvbmeqp88ly" path="res://LaserShader.tres" id="1_shsop"]
@@ -15,15 +15,17 @@ material = SubResource("ShaderMaterial_sxdsp")
 flip_faces = true
 height = 20.0
 
-[node name="Laser" type="RayCast3D"]
+[node name="Laser" type="RayCast3D" unique_id=1288372836]
+process_mode = 4
+enabled = false
 target_position = Vector3(0, 0, -100)
 collide_with_areas = true
 script = ExtResource("1_1gj8b")
-circleRadius = 0.5
 range = 500.0
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=98910968]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
 mesh = SubResource("CylinderMesh_efqfq")
 
-[node name="EndLaserParticles" parent="." instance=ExtResource("3_307kl")]
+[node name="EndLaserParticles" parent="." unique_id=1449824608 instance=ExtResource("3_307kl")]
+transform_align_channel_filter = 1

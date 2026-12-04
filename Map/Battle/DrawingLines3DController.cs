@@ -99,9 +99,9 @@ public partial class DrawingLines3DController : Node3D
         //     SpawnNewMarkers(unit3D, pos);
         // }
             
-        DrawForce(unit, unit.VelocityController.SeparationForce * 5, LineMaterials[GlobalStatNames.SeparationColor]);
-        DrawForce(unit, unit.VelocityController.AligmentForce, LineMaterials[GlobalStatNames.AligmentColor]);
-        DrawForce(unit, unit.VelocityController.AvoidanceForce, LineMaterials[GlobalStatNames.AvoidanceColor]);
+        // DrawForce(unit, unit.VelocityController.SeparationForce * 5, LineMaterials[GlobalStatNames.SeparationColor]);
+        // DrawForce(unit, unit.VelocityController.AligmentForce, LineMaterials[GlobalStatNames.AligmentColor]);
+        // DrawForce(unit, unit.VelocityController.AvoidanceForce, LineMaterials[GlobalStatNames.AvoidanceColor]);
     }
 
     void DrawForce(IMovable unit, Vector3 force, Material material)

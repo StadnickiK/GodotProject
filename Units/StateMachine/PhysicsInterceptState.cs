@@ -6,7 +6,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics;
 using System.Linq;
 
-public partial class PhysicsInterceptState : State<IMovable>
+public partial class PhysicsInterceptState : State<IMovable3D>
 {
 
     IMovable MovableA;
@@ -75,7 +75,7 @@ public partial class PhysicsInterceptState : State<IMovable>
         return velocityController.GetAngularVelocity(currentTransform, TargetPos);
     }
 
-    public override void Enter(IMovable body)
+    public override void Enter(IMovable3D body)
     {
         base.Enter(body);
         // Optionally: play a walking or moving animation.
@@ -84,34 +84,39 @@ public partial class PhysicsInterceptState : State<IMovable>
     public override void Exit()
     {
         base.Exit();
-        InvokwMoveStateExited(new OrderQueue.Target(TargetPos));
+        InvokeMoveStateExited(new OrderQueue.Target(TargetPos));
     }
 
-    public override State<IMovable> ProcessState(double delta)
+    public override Type ProcessState(double delta)
     {
         CalculateAngularVelocity();
-        return CalculateLinearVelocity();
+        CalculateLinearVelocity();
+        return ProcessTransition();
     }
 
-    private State<IMovable> CalculateLinearVelocity()
+    private void CalculateLinearVelocity()
     {
         Vector3 dir = Body.GlobalTransform.Basis * Vector3.Forward;
         Vector3 toTarget = TargetPos - Body.GlobalPosition;
 
         // Prevent tiny jitter if already at target
         var len = toTarget.Length();
-        if (len < velocityController.Stats[GlobalStatNames.Tolerance].CurrentValue)
-        {
-            Body.Velocity = Vector3.Zero;
-            Body.OrderQueue.NextTarget();
-            if (!Body.OrderQueue.HasTarget)
-                return new IdleState(Body);
-            return new PhysicsInterceptState(MovableA, MovableB, ObstacleDetectionComponent, velocityController);
-        }
         var speed = len / 0.6f;
         speed = Mathf.Min(speed, velocityController.Stats[GlobalStatNames.Speed].CurrentValue);
 
         Body.Velocity = dir.Normalized() * speed;
-        return this;
+    }
+
+    Type ProcessTransition()
+    {
+        if (Body.NavAgent3D.IsNavigationFinished())
+        {
+            Body.Velocity = Vector3.Zero;
+            Body.OrderQueue.NextTarget();
+            if (!Body.OrderQueue.HasTarget)
+                return typeof(IdleState3D);
+        }
+        Body.NavAgent3D.TargetPosition = Body.OrderQueue.currentTarget.Point;
+        return GetType();
     }
 }

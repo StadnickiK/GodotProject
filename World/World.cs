@@ -63,11 +63,15 @@ public partial class World : Node3D, IWorld
 	public Data Data { get => _data; set => _data = value; }
 	public CameraGimbal Camera3D { get; set;}
 
+	Label PauseLabel;
+
 	Control WorldMenu { get; set; }
 
 	PackedScene _PlayerScene = (PackedScene)ResourceLoader.Load(ScenePaths.Instance.PlayerScene);
 
 	public Random Rand { get; set; }
+
+	public IGameScene CurrentGameScene { get; private set; }
 
 	void InitRand(int seed)
 	{
@@ -109,11 +113,13 @@ public partial class World : Node3D, IWorld
 		Ground = GetNode<Ground>("Ground");
 		Camera3D = GetNode<CameraGimbal>("CameraGimbal");
 		DebugContainer = GetNode<DebugContainer>("DebugContainer");
+		PauseLabel = GetNode<Label>("PauseLabel");
 	}
 
 	public void InitScene(IGameScene scene)
     {
         AddChild(scene.GetAsNode);
+		CurrentGameScene = scene;
 		scene.InitializeScene(this);
     }
 
@@ -297,10 +303,25 @@ public partial class World : Node3D, IWorld
 		{
 			WorldMenu.Visible = !WorldMenu.Visible;
 			DebugContainer.Visible = false;
-			GetTree().Paused = WorldMenu.Visible;
+			PauseGame();
 		}
 		if (Input.IsActionJustReleased("OpenDebug") && !WorldMenu.Visible)
 			DebugContainer.Visible = !DebugContainer.Visible;
+		if (Input.IsActionJustReleased("pause"))
+			PauseGame();
+		
     }
+
+	void PauseGame()
+	{
+		GetTree().Paused = !GetTree().Paused;
+		PauseLabel.Visible = GetTree().Paused;
+	}
+
+	public void FreeWorld()
+	{
+		CurrentGameScene.ClearScene();
+		QueueFree();
+	}
 
 }

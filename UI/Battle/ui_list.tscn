@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://kkoi2pl0hyia"]
+
+[ext_resource type="Script" uid="uid://cm1gg20m80f4m" path="res://UI/Battle/UI_List.cs" id="1_2ev7s"]
+[ext_resource type="PackedScene" uid="uid://4h88d7nq7l62" path="res://UI/build_menu_scroll.tscn" id="2_6bon8"]
+
+[node name="OnlineCampaignList" type="MarginContainer" unique_id=1444263606]
+size_flags_vertical = 3
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+script = ExtResource("1_2ev7s")
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+metadata/_tab_index = 0
+
+[node name="ContainerControler" type="VBoxContainer" parent="." unique_id=1925099244]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="ContainerControler" unique_id=1335893765]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="List" type="VBoxContainer" parent="ContainerControler/ScrollContainer" unique_id=417133405]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BuildMenuScroll" parent="ContainerControler" unique_id=190119601 instance=ExtResource("2_6bon8")]
+layout_mode = 2
+ItemScenePath = null

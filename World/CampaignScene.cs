@@ -17,6 +17,8 @@ public interface IGameScene
 	public void SplitShip(ShipModel shipStruct);
 
 	public Node GetAsNode { get; }
+
+	public void ClearScene();
 }
 
 
@@ -87,7 +89,7 @@ public partial class CampaignScene : Node3D, IEndTurnListener, IGameScene
 
     void _on_Battle_Retreat(Ship ship)
 	{
-		ManualBattleScene.ClearCombat();
+		ManualBattleScene.ClearScene();
 		if (ship.Controller.IsLocal)
 			_on_SelectUnit(ship);
 		UI.BattlePan.Hide();
@@ -359,4 +361,10 @@ public partial class CampaignScene : Node3D, IEndTurnListener, IGameScene
     {
 		_on_Deselect();
     }
+
+    public void ClearScene()
+    {
+        
+    }
+
 }

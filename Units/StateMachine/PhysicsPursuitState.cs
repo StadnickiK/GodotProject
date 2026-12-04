@@ -13,15 +13,8 @@ public partial class PhysicsPursuitState : State<IMovable>
 
     [Export]
     public HashSet<string> StatNames { get; set; } = new HashSet<string>() { "Speed" };
-    [Export]
 
-    Aabb ClosestIntersection;
-
-    ICollider3D ClosestCollider;
-
-    Vector3 ParentSize;
-
-    ObstacleDetectionComponent ObstacleDetectionComponent;
+    NavAgent3d NavAgent3D;
 
     VelocityController velocityController;
        
@@ -32,34 +25,19 @@ public partial class PhysicsPursuitState : State<IMovable>
 
     public PhysicsPursuitState(){}
 
-    public PhysicsPursuitState(IMovable target, ObstacleDetectionComponent component, VelocityController VelocityController)
+    public PhysicsPursuitState(NavAgent3d navAgent3D, IMovable target, VelocityController VelocityController)
     {
         Movable = target;
-        ObstacleDetectionComponent = component;
-        ParentSize = component.Parent.GetUnitSize();
-        component.ClosestColliderChanged += _on_ClosestColliderChanged;
+        NavAgent3D = navAgent3D;
         velocityController = VelocityController;
-    }
-
-    void _on_ClosestColliderChanged(ICollider3D collider, Aabb collider3D)
-    {
-        ClosestCollider = collider;
-        ClosestIntersection = collider3D;
     }
 
     private void CalculateAngularVelocity()
     {
-        Vector3 vector3 = Vector3.Zero;
-        if(ClosestCollider == null)
-            vector3 = velocityController.GetAngularVelocity(Body.GlobalTransform, Movable.Position);
-        else if(ClosestCollider != null)
-            vector3 = velocityController.GetAvoidanceAngularVelocity(Body.GlobalTransform, ClosestIntersection, ClosestCollider);
-        else if(Movable != null)
-            vector3 = GetInterceptAngularVelocity(Body.GlobalTransform);
-        Body.AngularVelocity = vector3;
+        Body.AngularVelocity = GetPursuitAngularVelocity(Body.GlobalTransform);;
     }
 
-    public Vector3 GetInterceptAngularVelocity(Transform3D currentTransform)
+    public Vector3 GetPursuitAngularVelocity(Transform3D currentTransform)
     {
         Vector3 upDir = new Vector3(0, 1, 0);
 
@@ -72,7 +50,7 @@ public partial class PhysicsPursuitState : State<IMovable>
             return velocityController.GetAngularVelocity(currentTransform, Movable.Position);
         }
 
-        var targetSpeed = Movable.StatManager.GetStat(GlobalStatNames.Speed).CurrentValue;
+        var targetSpeed = Movable.StatManager.GetStat<float>(GlobalStatNames.Speed).CurrentValue;
         float LookAheadTime = toEvader.Length() / (targetSpeed + velocityController.Stats[GlobalStatNames.Speed].CurrentValue);
 
         var targetPosition = Movable.Velocity + Movable.Position * LookAheadTime;
@@ -89,38 +67,36 @@ public partial class PhysicsPursuitState : State<IMovable>
     public override void Exit()
     {
         base.Exit();
-        InvokwMoveStateExited(new OrderQueue.Target(Movable));
+        InvokeMoveStateExited(new OrderQueue.Target(Movable));
     }
 
-    public override State<IMovable> ProcessState(double delta)
+    public override Type ProcessState(double delta)
     {
         CalculateAngularVelocity();
-        return CalculateLinearVelocity();
+        CalculateLinearVelocity();
+        return ProcessTransition();
     }
 
     float ang = 0;
 
-    private State<IMovable> CalculateLinearVelocity()
+    private void CalculateLinearVelocity()
     {
-        Vector3 dir = Body.GlobalTransform.Basis * Vector3.Forward;
-        Vector3 toTarget = Movable.Position - Body.GlobalPosition;
+        Body.Velocity = velocityController.CalculateLinearVelocity();
+    }
 
-        // Prevent tiny jitter if already at target
+    Type ProcessTransition()
+    {
+        Vector3 toTarget = Body.OrderQueue.currentTarget.Point - Body.GlobalPosition;
         var len = toTarget.Length();
-        if(len < 5)
-            GD.Print("T pos " + Movable.Position + " B pos " + Body.GlobalPosition + " " + len + " " + ang);
-        if (len < velocityController.Stats[GlobalStatNames.Tolerance].CurrentValue)
+
+        if (NavAgent3D.IsNavigationFinished())
         {
             Body.Velocity = Vector3.Zero;
             Body.OrderQueue.NextTarget();
             if (!Body.OrderQueue.HasTarget)
-                return new IdleState(Body);
-            return new PhysicsPursuitState(Movable, ObstacleDetectionComponent, velocityController);
+                return typeof(IdleState3D);
+            NavAgent3D.TargetPosition = Body.OrderQueue.currentTarget.Point;
         }
-        var speed = len / 0.6f;
-        speed = Mathf.Min(speed, velocityController.Stats[GlobalStatNames.Speed].CurrentValue);
-
-        Body.Velocity = dir.Normalized() * speed;
-        return this;
+        return GetType();
     }
 }

@@ -1,21 +1,25 @@
-[gd_scene load_steps=5 format=3 uid="uid://eelyfleej1wb"]
+[gd_scene format=3 uid="uid://eelyfleej1wb"]
 
 [ext_resource type="PackedScene" uid="uid://c0lhmp3fj6tkb" path="res://Menu/MainMenu.tscn" id="1"]
 [ext_resource type="Script" uid="uid://dnbi0a2oao2o" path="res://Map/Generator.cs" id="2"]
 [ext_resource type="Script" uid="uid://dieyn7q3vdibs" path="res://Game.cs" id="3"]
 [ext_resource type="PackedScene" uid="uid://bnp018gccir85" path="res://Data/Data.tscn" id="4_sb48q"]
+[ext_resource type="Script" uid="uid://dvds6t6c4jt8h" path="res://EnetLobby.cs" id="5_t88pq"]
 
-[node name="Game" type="Node3D"]
+[node name="Game" type="Node3D" unique_id=1835870918]
 process_mode = 3
 script = ExtResource("3")
 
-[node name="MainMenu" parent="." instance=ExtResource("1")]
+[node name="Lobby" type="Node" parent="." unique_id=1688352306]
+script = ExtResource("5_t88pq")
+
+[node name="MainMenu" parent="." unique_id=1937436937 instance=ExtResource("1")]
 process_mode = 1
 Title = "RTS 4X"
 
-[node name="Node" type="Node" parent="."]
+[node name="Generator" type="Node" parent="." unique_id=393077823]
 process_mode = 3
 script = ExtResource("2")
 
-[node name="Data" parent="." groups=["GameData"] instance=ExtResource("4_sb48q")]
+[node name="Data" parent="." unique_id=101744366 groups=["GameData"] instance=ExtResource("4_sb48q")]
 process_mode = 1

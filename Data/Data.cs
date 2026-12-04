@@ -8,11 +8,16 @@ public partial class Data : Node
 
     public ModelLoader ModelLoader { get; set; }
 
+    public static Data Instance { get; private set; }
+
+    public Dictionary<string, Node3DPoolLoader> Pools { get; private set; } = new();
+
     public override void _Ready()
     {
         GetNodes();
         LoadBuildingResources();
         LoadUnitResources();
+        Instance = this;
     }
 
     void GetNodes()
@@ -21,6 +26,9 @@ public partial class Data : Node
         GetResources();
         GetUnits();
         GetBuildings(); 
+        Pools[GlobalPoolNames.ProjectilePoolName] = GetNode<Node3DPoolLoader>(GlobalPoolNames.ProjectilePoolName);
+        Pools[GlobalPoolNames.StateMachinePoolName] = GetNode<Node3DPoolLoader>(GlobalPoolNames.StateMachinePoolName);
+        //Projectiles._Ready();
     }
 
     public List<Resource> Resources { get; set; } = new List<Resource>();

@@ -21,7 +21,19 @@ public partial class CameraGimbal : Node3D
 	public int Limit { get; set; } = -1;
 
 	[Export]
-	Vector3 PosToLookFrom = new Vector3(0,0,30);
+	Vector3 PosToLookFrom = new Vector3(0,0,50);
+
+	[Export]
+	public float InitZoom { get; set; } = 300;
+
+	[Export]
+	public float InitRotationX { get; set; } = -45;
+
+	float InitRotationXRad = 0;
+
+	public float InitRotationY { get; set; } = 0;
+
+	float InitRotationYRad = 0;
 
 	public InnerGimbal InnerGimbal { get; set; }
 
@@ -40,6 +52,9 @@ public partial class CameraGimbal : Node3D
 		InnerGimbal = GetNode<InnerGimbal>("InnerGimbal");
 		Camera = GetNode<Camera>("InnerGimbal/Camera3D");
 		Instance = this;
+		InitRotationXRad = Mathf.DegToRad(InitRotationX);
+		InitRotationYRad = Mathf.DegToRad(InitRotationY);
+		SetCamera(InitZoom, InitRotationYRad, InitRotationXRad);
 	}
 
 	public override void _Input(InputEvent inputEvent){
@@ -66,6 +81,21 @@ public partial class CameraGimbal : Node3D
 	public void LookAt(Vector3 target){
 		LookAtFromPosition(target+PosToLookFrom,target,new Vector3(0,1,0));
 		Rotation *= new Vector3(0,1,0);
+	}
+
+	public void LookAt(Vector3 target, float zoom, float radRotationY, float radRotationX = -0.785f)
+	{
+		LookAtFromPosition(target+PosToLookFrom,target,new Vector3(0,1,0));
+		InnerGimbal.RotateByRad(radRotationX);
+		RotateY(radRotationY);
+		Camera.SetZoom(zoom);
+	}
+
+	public void SetCamera(float zoom, float radRotationY, float radRotationX = 0.785f)
+	{
+		InnerGimbal.RotateByRad(radRotationX);
+		RotateY(radRotationY);
+		Camera.SetZoom(zoom);
 	}
 
 	Vector2 InputKeyToVector2(){
@@ -99,8 +129,7 @@ public partial class CameraGimbal : Node3D
 	void KeyboardAction(double time){
 		Vector2 input_movement_vector = InputKeyToVector2();
 		
-		Vector3 Direction = new Vector3();
-		Direction = GlobalTransform.Basis.Z.Normalized() * input_movement_vector.Y * MovementSpeed * (float)time;
+		var Direction = GlobalTransform.Basis.Z.Normalized() * input_movement_vector.Y * MovementSpeed * (float)time;
 		Direction += GlobalTransform.Basis.X.Normalized() * input_movement_vector.X * MovementSpeed * (float)time;
 
 		if(Limit > 0){

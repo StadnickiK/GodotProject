@@ -16,12 +16,15 @@ public partial class Header : HBoxContainer
 
     [Export]
     public string Title { get; set; } = "Title";
+    [Export]
+    public bool ShowXbutton { get; set; } = true;
 
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
         GetNodes();
         _TitleLabel.Text = Title;
+        HButton.Visible = ShowXbutton;
     }
 
     public void SetTitle(string title){

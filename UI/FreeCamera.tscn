@@ -16,5 +16,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 far = 1000.0
 script = ExtResource("3")
 MinZoom = 10.0
-MaxZoom = 70.0
+MaxZoom = 600.0
 ZoomSpeed = 80.0

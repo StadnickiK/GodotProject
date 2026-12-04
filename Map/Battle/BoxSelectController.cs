@@ -8,7 +8,7 @@ public partial class BoxSelectController : Node2D
     private Vector2 DragStart { get; set; }
     private Rect2 SelectBox { get; set; }
 
-    public List<IUnit3D> LocalUnits { get; set; }
+    public HashSet<IUnit3D> LocalUnits { get; set; }
 
     public UnitDragHandler unitDragHandler { get; set; }
 
@@ -75,19 +75,21 @@ public partial class BoxSelectController : Node2D
     {
         foreach (var unit in LocalUnits)
         {
-            camera3D = GetViewport().GetCamera3D();
-            var point = camera3D.UnprojectPosition(unit.GlobalPosition);
-            if (SelectBox.HasPoint(point))
+            if (unit.Controller.IsLocal)
             {
-                if (unit.InputController != null)
-                    unit?.InputController.AddUnitInvoke();
-            }
-            else
-            {
-                if (unit.InputController != null)
-                    unit.InputController.DeselectUnitInvoke();
-                
-                
+                camera3D = GetViewport().GetCamera3D();
+                var screenPos = camera3D.UnprojectPosition(unit.GlobalPosition);
+                var size = unit.GetUnitSize();
+
+                var unitRect = new Rect2(
+                    screenPos - new Vector2(size.X, size.Z) / 2,
+                    new Vector2(size.X, size.Z)
+                );
+
+                if (SelectBox.Intersects(unitRect))
+                    unit.InputController?.AddUnitInvoke();
+                else
+                    unit.InputController?.DeselectUnitInvoke();
             }
         }
     }

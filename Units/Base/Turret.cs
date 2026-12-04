@@ -4,13 +4,13 @@ using System.Collections.Generic;
 
 public partial class Turret : CharacterBody3D, IStatManager
 {
-    protected VelocityController _velocityController = null;
+    private VelocityController velocityController = null;
 
     public ProjectileFactory ProjectileFactory { get; set; }
 
     public List<MeshInstance3D> Barrels { get; set; } = new List<MeshInstance3D>();
 
-    public Godot.Collections.Array<string> Projectiles { get; set; } = new Godot.Collections.Array<string>();
+    public Godot.Collections.Array<string> Projectiles { get; set; } = new Godot.Collections.Array<string>() {"Laser"};
 
     public MeshInstance3D TurretMesh { get; set; }
 
@@ -28,14 +28,20 @@ public partial class Turret : CharacterBody3D, IStatManager
 
     public double Reload { get; set; } = 5;
 
+    public float Tolerance { get; set; }
+
+    public Vector2 HorizontalGuidance { get; set; } = new Vector2(-45,45);
+   
+    public Vector2 VerticalGuidance { get; set; } = new Vector2(-45,45);
+
+    Vector2 Spread { get; set; } = new Vector2( 0, 0);
+
     double currentTime = 0;
 
-    public void RemoveTarget()
-    {
-        Target = null;
-    }
-
     public TurretState State { get; set; } = TurretState.Idle;
+    public VelocityController VelocityController { get => velocityController; private set => velocityController = value; }
+
+    Vector3 AngularVelocity;
 
     public enum TurretState
     {
@@ -56,29 +62,16 @@ public partial class Turret : CharacterBody3D, IStatManager
         return GlobalTransform.Origin.DirectionTo(Target.GlobalPosition);
     }
 
-    public void Shoot(ITargetable target, IDamagable Source){
-        foreach (var item in Barrels)
-        {
-            var projectile = ProjectileFactory.CreateLaser(item.GlobalPosition, target);
-            projectile.CollisionObject3D = this;
-            projectile.Source = Source;
-            projectile.Show();
-            // var transform = projectile.Transform;
-            //var dir = DirToTarget();
-            //projectile.Shoot(item.GlobalPosition, Target, dir);
-        }
-        //transform.Origin = Barrel.GlobalTransform.Origin + 1.2f*Scale.Z*dir;
-        //projectile.Transform = transform;
-        //projectiles.AddChild(projectile);
-    }
-
     void Shoot(){
         foreach (var item in Barrels)
         {
-            var projectile = ProjectileFactory.CreateLaser(item.GlobalPosition, Target);
+            var size = item.GetAabb().Size * Vector3.Forward;
+            var spread = Tools.CalculateSpread(item.GlobalPosition + size, Target.GlobalPosition, Spread, StatManager.GetStat<float>(GlobalStatNames.Range).CurrentValue);
+            var projectile = ProjectileFactory.GetProjectile(Projectiles[0], item.GlobalPosition + size, Target, Vector3.Zero, new Vector3(spread.X, spread.Y, 0));
             projectile.CollisionObject3D = this;
             projectile.Source = Source;
             projectile.Show();
+            currentTime = 0;
             // var transform = projectile.Transform;
             //var dir = DirToTarget();
             //projectile.Shoot(item.GlobalPosition, Target, dir);
@@ -93,7 +86,8 @@ public partial class Turret : CharacterBody3D, IStatManager
     {
         if (currentTime >= Reload)
         {
-            if(Target != null) Shoot();
+            if(Target != null) 
+                Shoot();
             currentTime = 0;
         }
         else
@@ -118,25 +112,86 @@ public partial class Turret : CharacterBody3D, IStatManager
     // Called when the node enters the scene tree for the first time.
     public override void _Ready()
     {
-        Init();
+        GetNodes();
+        ProjectileFactory = ProjectileFactory.Instance;
     }
 
-    public void Init()
+    void GetNodes()
     {
-        _velocityController = GetNode<VelocityController>("VelocityController");
+        VelocityController = GetNode<VelocityController>("VelocityController");
         StatManager = GetNode<StatManager>("StatManager");
         //_ConnectSignal();
         TurretMesh = GetNode<MeshInstance3D>("TurretMesh");
     }
+
+    public void Initialize(TurretData t, TurretModel model, string name, IDamagable damagable)
+    {
+        Name = name;
+        TurretMesh.Mesh = t.Body.Mesh;
+        Transform = t.Body.Transform;
+        StatManager.CloneStats(model);
+        VelocityController.Initialize(StatManager);
+        Reload = StatManager.GetStat<float>(GlobalStatNames.Reload).CurrentValue;
+        HorizontalGuidance = StatManager.GetStat<Vector2>(GlobalStatNames.HorizontalGuidance).CurrentValue;
+        VerticalGuidance = StatManager.GetStat<Vector2>(GlobalStatNames.VerticalGuidance).CurrentValue;
+        var s = StatManager.GetStatOrNull<Vector2>(GlobalStatNames.Spread);
+        Spread = s != null ? s.CurrentValue : Spread;
+        Tolerance = VelocityController.Stats[GlobalStatNames.RotationTolerance].CurrentValue;
+        Projectiles = model.Projectiles;
+        Source = damagable;
+        foreach (var Barrel in t.Barrels)
+        {
+            var meshInstance = new MeshInstance3D();
+            meshInstance.Mesh = Barrel.Mesh;
+            meshInstance.Transform = Barrel.Transform;
+            AddChild(meshInstance);
+            Barrels.Add(meshInstance);
+            // Batteries.Add(meshInstance);
+        }
+        TransformParent = TransformParent;
+    }
     
-    void UpdateYrotation(Vector3 targetPos, double delta){
+    void ResetYrotation(Vector3 targetPos, double delta){
         float angleY = VelocityController.GetAngleYToTarget(GlobalTransform, targetPos);;
-        if(angleY > _velocityController.Stats[GlobalStatNames.RotationTolerance].CurrentValue || angleY < - _velocityController.Stats[GlobalStatNames.RotationTolerance].CurrentValue ){
+        if(angleY > Tolerance || angleY < -Tolerance ){
             if(State == TurretState.Shoot) State = TurretState.Tracking;
-            Rotation += _velocityController.GetAngularVelocity(GlobalTransform, targetPos) * (float)delta;
+            Rotate(targetPos, delta);
         }else{
             ResetVelocity();
-            switch (State)
+            UpdateState();
+        }
+    }
+
+    void Rotate(Vector3 targetPos, double delta)
+    {
+        AngularVelocity = VelocityController.GetAngularVelocity(GlobalTransform, targetPos) * (float)delta;
+        Rotation += AngularVelocity * Vector3.Up;
+        RotateBarrels(AngularVelocity);
+    }
+
+    void RotateBarrels(Vector3 velocity)
+    {
+        foreach (var item in Barrels)
+        {
+            item.Rotation += AngularVelocity * Vector3.Right;
+        }
+    }
+
+    void TrackingYrotation(Vector3 targetPos, double delta){
+        float angleY = VelocityController.GetAngleYToTarget(GlobalTransform, targetPos);
+        if(angleY > Tolerance|| angleY < -Tolerance ){
+            Rotate(targetPos, delta);
+            if(State == TurretState.Shoot) State = TurretState.Tracking;
+            // Rotation += _velocityController.GetAngularVelocity(GlobalTransform, targetPos, -_velocityController.Forward) * (float)delta;
+        }else{
+            ResetVelocity();
+            UpdateState();
+        }
+    }
+
+    void UpdateState()
+    {
+        switch (State)
             {
                 case TurretState.Reset:
                     State = TurretState.Idle;
@@ -145,28 +200,21 @@ public partial class Turret : CharacterBody3D, IStatManager
                     State = TurretState.Shoot;
                     break;
             }
-        }
-    }
-
-    void UpdateYrotation2(Vector3 targetPos, double delta){
-        float angleY = VelocityController.GetAngleYToTarget(GlobalTransform, targetPos);;
-        if(angleY > _velocityController.Stats[GlobalStatNames.RotationTolerance].CurrentValue || angleY < - _velocityController.Stats[GlobalStatNames.RotationTolerance].CurrentValue ){
-            Rotation += _velocityController.GetAngularVelocity(GlobalTransform, targetPos) * (float)delta;
-            // Rotation += _velocityController.GetAngularVelocity(GlobalTransform, targetPos, -_velocityController.Forward) * (float)delta;
-        }else{
-            ResetVelocity();
-            if(State == TurretState.Reset) State = TurretState.Idle;
-        }
     }
 
     public void UpdateTarget(ITargetable targetable)
     {
-        Target = targetable;
-        State = TurretState.Tracking;
+        if(Tools.IsTargetWithinGuidance(HorizontalGuidance, VerticalGuidance, this, targetable.Position))
+        {
+            Target = targetable;
+            State = TurretState.Tracking;
+        }
+        
     }
 
     public void ResetTarget()
     {
+        Target = null;
         State = TurretState.Reset;
     }
 
@@ -186,21 +234,24 @@ public partial class Turret : CharacterBody3D, IStatManager
         switch (State)
         {   
             case TurretState.Tracking:
-                UpdateYrotation2(Target.GlobalPosition, delta);
+                TrackingYrotation(Target.GlobalPosition, delta);
                 break;
             case TurretState.Reset:
-                Vector3 locallyRotated = Transform.Basis * _velocityController.Forward * 10;
+                Vector3 locallyRotated = Transform.Basis * VelocityController.Forward * 10;
 
                 // Then rotate by parent rotation
                 Vector3 worldOffset = TransformParent.GlobalTransform.Basis * locallyRotated;
 
                 Vector3 worldPosition = TransformParent.GlobalPosition + worldOffset;
 
-                UpdateYrotation(worldPosition, delta);
+                ResetYrotation(worldPosition, delta);
             break;
             default:
                 break;
         }
-            
+        if(State == TurretState.Shoot && currentTime >= Reload) 
+            Shoot();    
+        else
+            currentTime += delta;
     }
 }

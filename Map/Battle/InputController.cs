@@ -32,6 +32,8 @@ public partial class InputController : Node
 
   public event DragEventHandler Drag;
 
+  Callable ShieldCallable;
+
   [Export]
   public InputMode Mode { get; set; } = InputMode.Select;
 
@@ -61,8 +63,8 @@ public partial class InputController : Node
 
   public void Initialize(CollisionObject3D collisionObject3D, ISelection parent, Shield shield = null)
   {
-      RigidBody3DParent = parent;
-      collisionObject = collisionObject3D;
+    RigidBody3DParent = parent;
+    collisionObject = collisionObject3D;
     if(!inputEventConnected)
     {
       inputEventConnected = true;
@@ -73,6 +75,18 @@ public partial class InputController : Node
       shield?.Connect(CollisionObject3D.SignalName.InputEvent, new Callable(this, nameof(_on_input_event)));
       SelectUnit -= Game.Instance.Select;
       SelectUnit += Game.Instance.Select;
+  }
+
+  public void Initialize(Shield shield)
+  {
+      ShieldCallable = new Callable(this, nameof(_on_input_event));
+      shield.Connect(CollisionObject3D.SignalName.InputEvent, ShieldCallable);
+  }
+
+  public void DisconnectShield(Shield shield)
+  {
+    shield?.Disconnect(CollisionObject3D.SignalName.InputEvent, ShieldCallable);
+    ShieldCallable = default;
   }
 
   public void ConnectWCC(WorldCursorControl Instance)
@@ -87,12 +101,12 @@ public partial class InputController : Node
 
   public void ConnectToSquad(Squad3D Instance)
 	{
-		DeselectUnit -= Instance.DeselectSquad;
-		DeselectUnit += Instance.DeselectSquad;
+		// DeselectUnit -= Instance.DeselectSquad;
+		// DeselectUnit += Instance.DeselectSquad;
 		AddUnit -= Instance.AddSquad;
 		AddUnit += Instance.AddSquad;
-		SelectTarget -= Instance.SelectTargetSquad;
-		SelectTarget += Instance.SelectTargetSquad; 
+		// SelectTarget -= Instance.SelectTargetSquad;
+		// SelectTarget += Instance.SelectTargetSquad; 
 	}
 
 

@@ -27,11 +27,11 @@ public partial class TurretControl : SimpleAttackBattery
         if(GetParent() is Node3D node) TransformParent = node;
     }
 
-    public void InitTurrets(Unit unit)
+    public void InitTurrets(Unit unit, IDamagable damagable)
     {
         TurretIDsRange[0] = Batteries.Count;
         InitBatteries(unit.ExportBatteries);
-        if(unit.ModelData.Turrets != null && unit.Turrets != null)InitTurrets(unit.ModelData.Turrets, unit.Turrets.TurretModels);
+        if(unit.ModelData.Turrets != null && unit.Turrets != null) InitTurrets(unit.ModelData.Turrets, unit.Turrets.TurretModels, damagable);
         TurretIDsRange[1] = Batteries.Count;
     }
 
@@ -46,31 +46,16 @@ public partial class TurretControl : SimpleAttackBattery
         }
     }
 
-    void InitTurrets(List<TurretData> turretDatas, List<TurretModel> turretModels)
+    void InitTurrets(List<TurretData> turretDatas, List<TurretModel> turretModels, IDamagable damagable)
     {
         foreach (var t in turretDatas)
         {
             var turret = packedScene.Instantiate<Turret>();
             AddChild(turret);
-            turret.Name = "Turret "+ Turrets.Count;
-            turret.TurretMesh.Mesh = t.Body.Mesh;
-            turret.Transform = t.Body.Transform;
             var model = turretModels[t.TurretIndex];
-            turret.StatManager.CloneStats(model);
-            turret.Projectiles = model.Projectiles;
-            foreach (var Barrel in t.Barrels)
-            {
-                var meshInstance = new MeshInstance3D();
-                meshInstance.Mesh = Barrel.Mesh;
-                meshInstance.Transform = Barrel.Transform;
-                turret.AddChild(meshInstance);
-                turret.Barrels.Add(meshInstance);
-                // Batteries.Add(meshInstance);
-            }
-            turret.TransformParent = TransformParent;
-            turret.ProjectileFactory = ProjectileFactory;
+            turret.Initialize(t, model, "Turret "+ t.TurretIndex, damagable);
             Turrets.Add(turret);
-            Batteries.Add(turret);
+            // Batteries.Add(turret);
         }
     }
 
@@ -105,6 +90,7 @@ public partial class TurretControl : SimpleAttackBattery
     public override void BatteryFire(double delta)
     {
         base.BatteryFire(delta);   
+        
     }
 
     // public override void Shoot(int batteryId)

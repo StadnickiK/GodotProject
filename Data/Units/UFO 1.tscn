@@ -1,0 +1,118 @@
+[gd_scene format=3 uid="uid://2aywxqfsaaxd"]
+
+[ext_resource type="Script" uid="uid://bsrhsarq63iqu" path="res://Units/Base/Unit.cs" id="1_70axa"]
+[ext_resource type="Script" uid="uid://eimwejbwyv6h" path="res://Units/Stats/StatManager.cs" id="2_353x1"]
+[ext_resource type="Script" uid="uid://cyxsxblffgq8c" path="res://Units/Stats/FloatStat.cs" id="3_bra56"]
+[ext_resource type="Script" uid="uid://cscnmrf6rhai1" path="res://Data/Turrets.cs" id="4_3eyje"]
+
+[node name="UFO 1" type="Node" unique_id=511959733]
+script = ExtResource("1_70axa")
+ModelName = "UFO-1"
+StateMachineName = "FighterStateMachine"
+ExportBatteries = Array[Vector3]([Vector3(0, 0, 0)])
+ExportBuildCost = Dictionary[String, int]({
+"": 0,
+"C": 400,
+"Common Ores": 200
+})
+ExportUpkeep = Dictionary[String, int]({
+"Credits": 100
+})
+
+[node name="StatManager" type="Node" parent="." unique_id=1930873766]
+script = ExtResource("2_353x1")
+
+[node name="Attack" type="Node" parent="StatManager" unique_id=1896850043]
+script = ExtResource("3_bra56")
+BaseValue = 10.0
+
+[node name="Defence" type="Node" parent="StatManager" unique_id=1301393306]
+script = ExtResource("3_bra56")
+BaseValue = 5.0
+
+[node name="Health" type="Node" parent="StatManager" unique_id=1618409443]
+script = ExtResource("3_bra56")
+BaseValue = 1000.0
+
+[node name="Shield" type="Node" parent="StatManager" unique_id=1614746544]
+script = ExtResource("3_bra56")
+
+[node name="Speed" type="Node" parent="StatManager" unique_id=551757444]
+script = ExtResource("3_bra56")
+BaseValue = 30.0
+
+[node name="Range" type="Node" parent="StatManager" unique_id=979811339]
+script = ExtResource("3_bra56")
+BaseValue = 50.0
+
+[node name="Vision Range" type="Node" parent="StatManager" unique_id=1257352689]
+script = ExtResource("3_bra56")
+BaseValue = 400.0
+
+[node name="Rotation Speed" type="Node" parent="StatManager" unique_id=247945111]
+script = ExtResource("3_bra56")
+BaseValue = 50.0
+
+[node name="Tolerance" type="Node" parent="StatManager" unique_id=239702815]
+script = ExtResource("3_bra56")
+BaseValue = 1.0
+
+[node name="Rotation Tolerance" type="Node" parent="StatManager" unique_id=120878183]
+script = ExtResource("3_bra56")
+
+[node name="FireLifetime" type="Node" parent="StatManager" unique_id=73185846]
+script = ExtResource("3_bra56")
+BaseValue = 2.0
+
+[node name="Model count" type="Node" parent="StatManager" unique_id=1799857867]
+script = ExtResource("3_bra56")
+BaseValue = 1.0
+MinValue = 1.0
+MaxValue = 1.0
+HasMinValue = true
+HasMaxValue = true
+
+[node name="Separation Radius" type="Node" parent="StatManager" unique_id=834565469]
+script = ExtResource("3_bra56")
+BaseValue = 24.0
+MinValue = 1.0
+MaxValue = 1.0
+Visibility = 0
+
+[node name="Separation Strength" type="Node" parent="StatManager" unique_id=1593663875]
+script = ExtResource("3_bra56")
+BaseValue = 5.0
+MinValue = 1.0
+MaxValue = 1.0
+Visibility = 0
+
+[node name="Cohesion Strength" type="Node" parent="StatManager" unique_id=1598277642]
+script = ExtResource("3_bra56")
+BaseValue = 5.0
+MinValue = 1.0
+MaxValue = 1.0
+Visibility = 0
+
+[node name="Alignment Strength" type="Node" parent="StatManager" unique_id=26768680]
+script = ExtResource("3_bra56")
+BaseValue = 5.0
+MinValue = 1.0
+MaxValue = 1.0
+Visibility = 0
+
+[node name="Cohesion Radius" type="Node" parent="StatManager" unique_id=1319166000]
+script = ExtResource("3_bra56")
+BaseValue = 20.0
+MinValue = 1.0
+MaxValue = 1.0
+Visibility = 0
+
+[node name="Alignment Radius" type="Node" parent="StatManager" unique_id=322251429]
+script = ExtResource("3_bra56")
+BaseValue = 20.0
+MinValue = 1.0
+MaxValue = 1.0
+Visibility = 0
+
+[node name="Turrets" type="Node" parent="." unique_id=962775193]
+script = ExtResource("4_3eyje")

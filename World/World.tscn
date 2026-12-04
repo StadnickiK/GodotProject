@@ -37,7 +37,8 @@ process_mode = 1
 [node name="Ground" parent="." unique_id=1842535107 instance=ExtResource("6")]
 process_mode = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-collision_mask = 1
+collision_layer = 0
+input_ray_pickable = false
 monitoring = true
 monitorable = true
 
@@ -50,3 +51,15 @@ visible = false
 mouse_filter = 1
 
 [node name="DebugContainer" parent="." unique_id=2144749387 instance=ExtResource("7_eue43")]
+
+[node name="PauseLabel" type="Label" parent="." unique_id=1172831185]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 128
+text = "PAUSE"

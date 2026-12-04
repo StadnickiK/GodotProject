@@ -17,7 +17,7 @@ using System.Collections.Generic;
 		
 	}
 
-public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnterMapObject, IEnterCombat, IMovable, ISelectMapObject, IPlanetInterface
+public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnterMapObject, IEnterCombat, IMovable, ISelectMapObject, IPlanetInterface, ISavingNode
 {
     public delegate void EnterCombatEventHandler(IEnterCombat attacker, IEnterCombat enemy, Node parent);
 
@@ -36,6 +36,7 @@ public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnt
     public event World.FreeShipEventHandler FreeShip;
 
     public event World.TransferUnitsEventHandler OpenTransferPanel;
+    public event Node3DPool.SaveNodeEventHandler SaveNode;
 
     public Node GetAsNode { get {return this;} }
 
@@ -86,6 +87,11 @@ public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnt
     public StatManager StatManager { get; set; }
 
     public OrderQueue OrderQueue { get; set; } = new OrderQueue();
+
+    CollisionShape3D CollisionShape3D;
+
+    uint SavedLayer = 0;
+    uint SavedMask = 0;
 
     //public CmdPanel.CmdPanelOption Task { get; set; } = CmdPanel.CmdPanelOption.None;
 
@@ -369,7 +375,7 @@ public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnt
             Mesh.Mesh = ModelLoader.GetMiniMeshInstance3D(unit.ModelName).Mesh;
             if (unit.StatManager.HasStat("MiniFireLifetime"))
             {
-                SimpleFireControl.UpdateEmitters(ModelLoader.GetMiniFireEmmiters(unit.ModelName), unit.StatManager.GetStatCurrentValue("MiniFireLifetime"));
+                SimpleFireControl.UpdateEmitters(ModelLoader.GetMiniFireEmmiters(unit.ModelName), unit.StatManager.GetStatCurrentValue<float>("MiniFireLifetime"));
             }else
                 SimpleFireControl.UpdateEmitters(ModelLoader.GetMiniFireEmmiters(unit.ModelName));
 
@@ -388,6 +394,7 @@ public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnt
     }
 
     void GetNodes(){
+        CollisionShape3D = GetNode<CollisionShape3D>("CollisionShape3D");
         _area = GetNode<VisionComponent>("Area3D");
         VisibilityConroller = GetNode<VisibilityConroller>("VisibilityConroller");
         Mesh = GetNode<MeshInstance3D>("MeshInstance3D");
@@ -426,7 +433,7 @@ public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnt
     public void UpdatePower(){
         Power = 0;
         foreach(var unit in UnitController.UnitsList){
-                Power += unit.Stats.GetNode<BaseStat>("HitPoints").CurrentValue;
+                Power += unit.StatManager.GetStat<float>("HitPoints").CurrentValue;
         }
     }
 
@@ -484,5 +491,27 @@ public partial class Ship : CharacterBody3D, IMapObjectController, IVision, IEnt
     public void Deselect()
     {
         Selection?.Hide();
+    }
+
+    public void InvokeSaveNode()
+    {
+        SaveNode?.Invoke(this);
+    }
+
+    public void BeforeSave()
+    {
+        Hide();   
+        SavedLayer = CollisionLayer;
+        SavedMask = CollisionMask;
+    }
+
+    public void BeforeRent()
+    {
+        CollisionLayer = SavedLayer;
+        CollisionMask = SavedMask;
+        //Node3D.SetDeferred("disabled", false);
+        //Node3D.ProcessMode = ProcessModeEnum.Inherit;
+        CollisionShape3D?.SetDeferred(CollisionShape3D.PropertyName.Disabled, false);
+        SetDeferred(Node.PropertyName.ProcessMode, (int)ProcessModeEnum.Inherit);
     }
 }

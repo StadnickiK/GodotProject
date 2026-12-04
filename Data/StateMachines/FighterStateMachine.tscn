@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://1hx3c4hih5wc"]
+
+[ext_resource type="Script" uid="uid://c1ydfjl2f4qla" path="res://Data/StateMachines/FighterStateMachine.cs" id="1_wvo3e"]
+
+[node name="FighterStateMachine" type="Node2D" unique_id=1782273849]
+script = ExtResource("1_wvo3e")

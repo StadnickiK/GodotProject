@@ -11,12 +11,18 @@ public interface IStat : INode
 
     public int Index { get; set; }
 
+    public StatVisibility Visibility { get; set; } 
+
     public delegate void StatChangedEventHandler(IStat stat);
     public event StatChangedEventHandler StatChanged;
 
     Type ValueType { get; }
 
-    object GetValue();
+    public object GetValue();
+
+    public object GetMax();
+
+    public object GetMin();
 
     IStat CloneStat();
 

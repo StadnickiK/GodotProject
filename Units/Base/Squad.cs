@@ -111,8 +111,8 @@ public partial class Squad : Unit
 	{
 		if (unit.StatManager.HasStat(GlobalStatNames.Health))
 		{
-			StatManager.GetStat(GlobalStatNames.Health).CurrentValue += unit.StatManager.GetStat(GlobalStatNames.Health).CurrentValue;
-			StatManager.GetStat(GlobalStatNames.Health).MaxValue += unit.StatManager.GetStat(GlobalStatNames.Health).MaxValue;
+			StatManager.GetStat<float>(GlobalStatNames.Health).CurrentValue += unit.StatManager.GetStat<float>(GlobalStatNames.Health).CurrentValue;
+			StatManager.GetStat<float>(GlobalStatNames.Health).MaxValue += unit.StatManager.GetStat<float>(GlobalStatNames.Health).MaxValue;
 		}
 		// else
 		// {
