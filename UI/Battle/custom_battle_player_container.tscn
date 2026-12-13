@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cmivjx7bt1qd4"]
 
 [ext_resource type="Script" uid="uid://crytjcpqksl87" path="res://UI/Battle/CustomBattlePlayerContainer.cs" id="1_f65ji"]
-[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Header.tscn" id="2_aifib"]
+[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Base/Header.tscn" id="2_aifib"]
 [ext_resource type="Script" uid="uid://d3jdchsx4cixu" path="res://UI/Battle/CustomBattlePlayerInfoContainer.cs" id="2_da32w"]
-[ext_resource type="PackedScene" uid="uid://ng20bm5m0wo" path="res://UI/army_view.tscn" id="4_imxke"]
+[ext_resource type="PackedScene" uid="uid://ng20bm5m0wo" path="res://UI/Army/army_view.tscn" id="4_imxke"]
 [ext_resource type="PackedScene" uid="uid://ccol7l0bxjjfc" path="res://Map/Battle/Combatant.tscn" id="5_aifib"]
 
 [node name="CustomBattlePlayerContainer" type="VBoxContainer" unique_id=1997435329]

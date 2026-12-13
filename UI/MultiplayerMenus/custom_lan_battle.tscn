@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://cbj8fjq7blm8y"]
+
+[ext_resource type="Script" uid="uid://fty7nphtene8" path="res://UI/MultiplayerMenus/CustomLANBattle.cs" id="1_dn63u"]
+[ext_resource type="Script" uid="uid://80d4oaibxn38" path="res://UI/Battle/PlayerContainerControler.cs" id="2_tuy6t"]
+[ext_resource type="PackedScene" uid="uid://ov51eetk3ggy" path="res://UI/Battle/battlefield_settings_menu.tscn" id="3_nbdh3"]
+[ext_resource type="PackedScene" uid="uid://cmivjx7bt1qd4" path="res://UI/Battle/custom_battle_player_container.tscn" id="4_tuy6t"]
+[ext_resource type="PackedScene" uid="uid://dve6acrq1eo58" path="res://UI/MultiplayerMenus/connection_container.tscn" id="5_dn63u"]
+[ext_resource type="PackedScene" uid="uid://4h88d7nq7l62" path="res://UI/Building/build_menu_scroll.tscn" id="5_r51bd"]
+
+[node name="CustomLANBattle" type="MarginContainer" unique_id=666708655]
+offset_right = 200.0
+offset_bottom = 208.0
+size_flags_vertical = 3
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+script = ExtResource("1_dn63u")
+metadata/_tab_index = 0
+metadata/_tab_name = "Host Battle"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1470956023]
+layout_mode = 2
+
+[node name="PlayerContainerControler" type="VBoxContainer" parent="VBoxContainer" unique_id=1444958301]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2_tuy6t")
+
+[node name="IpLabel" type="Label" parent="VBoxContainer/PlayerContainerControler" unique_id=121414497]
+layout_mode = 2
+text = "Game IP:"
+
+[node name="MapSettings" parent="VBoxContainer/PlayerContainerControler" unique_id=665392503 instance=ExtResource("3_nbdh3")]
+layout_mode = 2
+
+[node name="PlayersLabel" type="Label" parent="VBoxContainer/PlayerContainerControler" unique_id=554423782]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Players"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/PlayerContainerControler" unique_id=1942691821]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PlayerContainer" type="VBoxContainer" parent="VBoxContainer/PlayerContainerControler/ScrollContainer" unique_id=28962554]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CustomBattlePlayerContainer" parent="VBoxContainer/PlayerContainerControler/ScrollContainer/PlayerContainer" unique_id=1997435329 instance=ExtResource("4_tuy6t")]
+layout_mode = 2
+
+[node name="TeamControlls" type="HBoxContainer" parent="VBoxContainer/PlayerContainerControler" unique_id=91507107]
+layout_mode = 2
+alignment = 1
+
+[node name="AddPlayerButton" type="Button" parent="VBoxContainer/PlayerContainerControler/TeamControlls" unique_id=1073514196]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Add Player"
+
+[node name="BuildMenuScroll" parent="VBoxContainer/PlayerContainerControler" unique_id=453400576 instance=ExtResource("5_r51bd")]
+layout_mode = 2
+
+[node name="Host" type="Button" parent="VBoxContainer" unique_id=981113075]
+layout_mode = 2
+text = "Host LAN game"
+
+[node name="ConnectionContainer" parent="VBoxContainer" unique_id=1643103223 instance=ExtResource("5_dn63u")]
+layout_mode = 2
+
+[node name="Cancel" type="Button" parent="VBoxContainer" unique_id=1456997054]
+visible = false
+layout_mode = 2
+text = "Cancel LAN game"
+
+[connection signal="button_up" from="VBoxContainer/Host" to="." method="_on_host_button_up"]
+[connection signal="button_up" from="VBoxContainer/Cancel" to="." method="_on_cancel_button_up"]

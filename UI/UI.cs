@@ -123,6 +123,11 @@ public partial class UI : Control
         BuildingInterface.Visible = false;
     }	
 
+    public void _On_UiThemeChanged(Theme theme, float scale)
+    {
+        Theme = theme;
+    }
+
     //public void ConnectToLookAtObject(Node node, string methodName){
     // to do if RightPanel goes private
     //}

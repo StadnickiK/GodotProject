@@ -8,6 +8,8 @@ public interface IWorld
 {
     public WorldCursorControl WCC { get; }
 
+	Menu WorldMenu { get; set; }
+
 	public Player Host { set; get; }
 
 	public Ground Ground { get; set; }
@@ -65,7 +67,7 @@ public partial class World : Node3D, IWorld
 
 	Label PauseLabel;
 
-	Control WorldMenu { get; set; }
+	public Menu WorldMenu { get; set; }
 
 	PackedScene _PlayerScene = (PackedScene)ResourceLoader.Load(ScenePaths.Instance.PlayerScene);
 
@@ -107,7 +109,7 @@ public partial class World : Node3D, IWorld
 	public void GetNodes()
 	{
 		InitRand(WorldGenParameters.WorldGenParameters["Seed"]);
-		WorldMenu = GetNode<Control>("Menu");
+		WorldMenu = GetNode<Menu>("Menu");
 		Players = GetNode("Players");
 		_wcc = GetNode<WorldCursorControl>("WorldCursorControl");
 		Ground = GetNode<Ground>("Ground");

@@ -1,4 +1,4 @@
-version=2.3
+version=2.4
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -100,7 +100,6 @@ Map/
  Battle/
   BattleUi.cs
   BoxSelectController.cs
-  CameraDebug.cs
   DamageCalculator.cs
   DeathController.cs
   DebugContainer.cs
@@ -178,6 +177,7 @@ Menu/
  ExitButton.cs
  MainMenu.cs
  MainMenuButton.cs
+ Menu.cs
  MenuPlanet.cs
  PlayButton.cs
 PlayerBT/
@@ -185,64 +185,84 @@ PlayerBT/
  ScoutSystem.cs
 Properties/AssemblyInfo.cs
 UI/
+ Army/
+  ArmyInterface.cs
+  ArmyInterfaceContainer.cs
+  ArmyPanel.cs
+  ArmyRecruitment.cs
+  ArmyTransferPanel.cs
+  ArmyView.cs
+  CmdPanel.cs
+  InfoPanel.cs
+ Base/
+  Header.cs
+  Icon3D.cs
+  ListPanel.cs
+  MapObjectLabel.cs
+  MenuPanel.cs
+  OverviewPanel.cs
+  RightPanel.cs
+  SmallList.cs
+  TabsOrganizer.cs
+  Text3.cs
+  ValueSlider.cs
  Battle/
   ArmyContainer.cs
   ArmyVievContainer.cs
+  BattleArmyContainerHandler.cs
   BattlefieldSettingsMenu.cs
-  ConnectionContainer.cs
+  BattlePanel.cs
+  CenterBattlePanel.cs
   CustomBattlePlayerContainer.cs
   CustomBattlePlayerInfoContainer.cs
   CustomBatttleMenu.cs
-  CustomLANBattle.cs
-  MultiplayerMenu.cs
-  MultiplayerTabs.cs
   PlayerContainerControler.cs
   UI_List.cs
+ Building/
+  BuildButton.cs
+  BuildingInterface.cs
+  BuildingLabel.cs
+  BuildingPanel.cs
+  BuildMenu.cs
+ Camera/
+  Camera.cs
+  CameraDebug.cs
+  CameraGimbal.cs
+  InnerGimbal.cs
  Center/AlertBox.cs
+ MultiplayerMenus/
+  ConnectionContainer.cs
+  CustomLANBattle.cs
+  EnetLobby.cs
+  MultiplayerMenu.cs
+  MultiplayerTabs.cs
+ Planet/
+  OrbitFleetInterface.cs
+  PlanetInfoLabel.cs
+  PlanetInterface.cs
+  PlanetInterfaceBuildQueue.cs
+ Resources/
+  ResourceLabel.cs
+  ResourcePanel.cs
+  TransferLabel.cs
+ Settings/
+  AudioSettings.cs
+  KeybindingButton.cs
+  KeyBindingsSettings.cs
+  SettingsDropdown.cs
+  SettingsMenu.cs
+  VideoSettings.cs
  TopLeftPanel/
   TechnologyInterface.cs
   TechnologyPanel.cs
   TopLeftPanel.cs
- ArmyInterface.cs
- ArmyInterfaceContainer.cs
- ArmyPanel.cs
- ArmyRecruitment.cs
- ArmyTransferPanel.cs
- ArmyView.cs
- BattleArmyContainerHandler.cs
- BattlePanel.cs
- BuildButton.cs
- BuildingInterface.cs
- BuildingLabel.cs
- BuildingPanel.cs
- BuildMenu.cs
- CenterBattlePanel.cs
- CmdPanel.cs
+ Units/
+  UnitCard.cs
+  UnitCardFactory.cs
+  UnitInfoPanel.cs
  EndTurnPanel.cs
- Header.cs
- Icon3D.cs
- InfoPanel.cs
- ListPanel.cs
- MapObjectLabel.cs
- MenuPanel.cs
  NodeFactoryBase.cs
- OrbitFleetInterface.cs
- OverviewPanel.cs
- PlanetInfoLabel.cs
- PlanetInterface.cs
- PlanetInterfaceBuildQueue.cs
- ResourceLabel.cs
- ResourcePanel.cs
- RightPanel.cs
- SmallList.cs
- TabsOrganizer.cs
- Text3.cs
- TransferLabel.cs
  UI.cs
- UnitCard.cs
- UnitCardFactory.cs
- UnitInfoPanel.cs
- ValueSlider.cs
 Units/
  Base/
   Barrel.cs
@@ -319,18 +339,13 @@ World/
  Player.cs
  World.cs
  WorldCursorControl.cs
-Army.cs
-Camera.cs
-CameraGimbal.cs
 Cannon.cs
 ColorProviderSingleton.cs
 CustomMesh3d.cs
-EnetLobby.cs
 ExplosionParticles.cs
 Game.cs
 GameLogger.cs
 Ground.cs
-InnerGimbal.cs
 KinematicBody.cs
 KinematicCube.cs
 NavAgent3d.cs
@@ -341,6 +356,16 @@ Tools.cs
 
 [frameworkPacks]
 Microsoft.NETCore.App.Ref
+
+[frameworkAnalyzerReferences]
+interceptorsNamespaces=
+frameworkPacks=Microsoft.NETCore.App.Ref
+Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
 
 [metadataReferences]
 <NUGET>/

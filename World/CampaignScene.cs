@@ -67,6 +67,7 @@ public partial class CampaignScene : Node3D, IEndTurnListener, IGameScene
         MapArmyManager.Rand = Rand = world.Rand;
         ManualBattleScene.InitializeBattle(world);
 		InitCampaign(world);
+		world.WorldMenu.SettingsMenu.UiThemeChanged += UI._On_UiThemeChanged;
         if (Host != null)
 		{
 			WCC.LocalPlayerID = Host.PlayerID;

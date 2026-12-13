@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://bolot0f80jwmt"]
+[gd_scene format=3 uid="uid://bolot0f80jwmt"]
 
 [ext_resource type="Script" uid="uid://dr0qk2rfgueew" path="res://UI/Battle/ArmyContainer.cs" id="1_vffo4"]
-[ext_resource type="PackedScene" uid="uid://ceejx2dqj3b7h" path="res://UI/Unit_Card.tscn" id="2_1ivea"]
+[ext_resource type="PackedScene" uid="uid://ceejx2dqj3b7h" path="res://UI/Units/Unit_Card.tscn" id="2_1ivea"]
 
 [node name="ArmyContainer" type="VBoxContainer"]
 anchors_preset = -1

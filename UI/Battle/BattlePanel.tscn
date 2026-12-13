@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://dn5627ghg1ejn"]
+
+[ext_resource type="Script" uid="uid://8a4r5ponf771" path="res://UI/Battle/BattlePanel.cs" id="1_b8sxh"]
+[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Base/Header.tscn" id="2_2agy8"]
+[ext_resource type="PackedScene" uid="uid://dhh5y2rxq0xdg" path="res://UI/Base/OverviewPanel.tscn" id="3_2j4qu"]
+
+[node name="BattlePanel" type="Panel" unique_id=1458494187]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -115.0
+offset_top = -111.0
+offset_right = 115.0
+offset_bottom = 111.0
+script = ExtResource("1_b8sxh")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=2054318789]
+layout_mode = 0
+offset_right = 230.0
+offset_bottom = 222.0
+
+[node name="Header" parent="VBoxContainer" unique_id=1015861064 instance=ExtResource("2_2agy8")]
+layout_mode = 2
+Title = "Battle"
+
+[node name="OverviewPanel" parent="VBoxContainer" unique_id=2062572208 instance=ExtResource("3_2j4qu")]
+layout_mode = 2

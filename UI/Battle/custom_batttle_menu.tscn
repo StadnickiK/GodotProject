@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://ra2e45icexeu"]
 
 [ext_resource type="Script" uid="uid://bvqodugd7cabs" path="res://UI/Battle/CustomBatttleMenu.cs" id="1_ioarx"]
-[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Header.tscn" id="1_xscii"]
-[ext_resource type="PackedScene" uid="uid://dkw0uv5rxi6sc" path="res://UI/BuildingInterface.tscn" id="2_oonas"]
+[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Base/Header.tscn" id="1_xscii"]
+[ext_resource type="PackedScene" uid="uid://dkw0uv5rxi6sc" path="res://UI/Building/BuildingInterface.tscn" id="2_oonas"]
 [ext_resource type="Script" uid="uid://80d4oaibxn38" path="res://UI/Battle/PlayerContainerControler.cs" id="3_voyoh"]
 [ext_resource type="PackedScene" uid="uid://cmivjx7bt1qd4" path="res://UI/Battle/custom_battle_player_container.tscn" id="4_voyoh"]
-[ext_resource type="PackedScene" uid="uid://4h88d7nq7l62" path="res://UI/build_menu_scroll.tscn" id="5_4ybk8"]
+[ext_resource type="PackedScene" uid="uid://4h88d7nq7l62" path="res://UI/Building/build_menu_scroll.tscn" id="5_4ybk8"]
 [ext_resource type="PackedScene" uid="uid://ov51eetk3ggy" path="res://UI/Battle/battlefield_settings_menu.tscn" id="5_ynypf"]
 
 [node name="CustomBatttleMenu" type="Control" unique_id=107333645]

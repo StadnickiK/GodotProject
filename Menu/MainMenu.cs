@@ -23,6 +23,8 @@ public partial class MainMenu : Control
 
     public CustomBatttleMenu CustomBatttleMenu { get; set; }
 
+    public SettingsMenu SettingsMenu { get; set; }
+
     void GetNodes(){
         _menuNode = GetNode<CanvasItem>("Menu");
         NewGameNode = GetNode<MenuPanel>("NewGame");
@@ -36,12 +38,14 @@ public partial class MainMenu : Control
         QuickGame = _menuNode.GetNode<Button>("QuickGame");
         _TitleLabel = GetNode<Label>("Menu/Label");
         _TitleLabel.Text = Title;
+        SettingsMenu = GetNode<SettingsMenu>("SettingsMenu");
     }
 
     public override void _Ready()
     {
         GetNodes();
         NewGameNode.Visible = false;
+        SettingsMenu.UiThemeChanged += _On_UiThemeChanged;
     }
 
     void _on_NewGame_button_up(){
@@ -63,6 +67,16 @@ public partial class MainMenu : Control
     void _on_ShowMainMenu()
     {
         _menuNode.Show();
+    }
+
+    void _on_settings_button_up()
+    {
+        SettingsMenu.Show();
+    }
+
+    void _On_UiThemeChanged(Theme theme, float scale)
+    {
+        Theme = theme;
     }
 
     public void InitializeMainMenu(Game game, Data data)

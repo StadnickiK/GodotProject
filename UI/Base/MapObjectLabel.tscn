@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://brfhel7aghw0c"]
+
+[ext_resource type="Script" uid="uid://bunhfx7n4215w" path="res://UI/Base/MapObjectLabel.cs" id="1"]
+
+[node name="MapObjectLabel" type="Control" unique_id=1019731138]
+custom_minimum_size = Vector2(177, 50)
+layout_mode = 3
+anchor_left = 0.494792
+anchor_top = 0.490741
+anchor_right = 0.552344
+anchor_bottom = 0.520833
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+metadata/_edit_use_anchors_ = true
+
+[node name="Button" type="Button" parent="." unique_id=1458296182]
+layout_mode = 0
+offset_right = 220.0
+offset_bottom = 65.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1711544644]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="VBoxContainer" unique_id=875319796]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 6
+theme_override_font_sizes/font_size = 24
+text = "Test title"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1098368299]
+layout_mode = 2
+
+[node name="Location" type="Label" parent="VBoxContainer/HBoxContainer" unique_id=113665452]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 6
+theme_override_font_sizes/font_size = 20
+text = "System 1 1"
+
+[node name="Destination" type="Label" parent="VBoxContainer/HBoxContainer" unique_id=29572639]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 6
+theme_override_font_sizes/font_size = 20
+text = "Destination"

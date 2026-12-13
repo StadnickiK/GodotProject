@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://cl5lyf2ofjpin"]
+
+[ext_resource type="Script" uid="uid://b85ixiywt7sod" path="res://UI/Base/MenuPanel.cs" id="1"]
+[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Base/Header.tscn" id="2"]
+
+[node name="MenuPanel" type="Panel" unique_id=1093237118]
+offset_right = 322.0
+offset_bottom = 80.0
+script = ExtResource("1")
+
+[node name="Header" parent="." unique_id=1073159407 instance=ExtResource("2")]
+layout_mode = 0
+offset_right = 321.0
+theme_override_constants/separation = 209

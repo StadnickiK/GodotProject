@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://b1wletipxl73s"]
+[gd_scene format=3 uid="uid://b1wletipxl73s"]
 
-[ext_resource type="PackedScene" uid="uid://dhh5y2rxq0xdg" path="res://UI/OverviewPanel.tscn" id="1"]
-[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Header.tscn" id="2"]
-[ext_resource type="PackedScene" uid="uid://dkw0uv5rxi6sc" path="res://UI/BuildingInterface.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://dhh5y2rxq0xdg" path="res://UI/Base/OverviewPanel.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Base/Header.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dkw0uv5rxi6sc" path="res://UI/Building/BuildingInterface.tscn" id="3"]
 [ext_resource type="Script" uid="uid://dcjv2txcmclor" path="res://UI/TopLeftPanel/TechnologyPanel.cs" id="4"]
 [ext_resource type="Script" uid="uid://bch8mgniprmg3" path="res://UI/TopLeftPanel/TechnologyInterface.cs" id="5"]
+
 
 [node name="TechnologyPanel" type="Panel"]
 anchor_right = 0.031

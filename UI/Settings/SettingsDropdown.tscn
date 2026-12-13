@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b1yqhyyend3ut" path="res://UI/Settings/SettingsDropdown.cs" id="1_settings_dropdown"]
+
+[node name="SettingsDropdown" type="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+script = ExtResource("1_settings_dropdown")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+text = "Setting"
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Dropdown" type="OptionButton" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResetButton" type="Button" parent="Row"]
+layout_mode = 2
+text = "Reset"

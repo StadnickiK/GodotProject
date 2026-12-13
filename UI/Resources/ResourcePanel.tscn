@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://lek1os6cpmrp"]
+
+[ext_resource type="Script" uid="uid://08wr1q21dq6p" path="res://UI/Resources/ResourcePanel.cs" id="2"]
+
+[sub_resource type="FontFile" id="1"]
+subpixel_positioning = 0
+msdf_pixel_range = 14
+msdf_size = 128
+cache/0/16/0/ascent = 0.0
+cache/0/16/0/descent = 0.0
+cache/0/16/0/underline_position = 0.0
+cache/0/16/0/underline_thickness = 0.0
+cache/0/16/0/scale = 1.0
+
+[sub_resource type="Theme" id="2"]
+default_font = SubResource("1")
+
+[node name="ResourcePanel" type="Control"]
+layout_mode = 3
+anchor_left = 0.25
+anchor_right = 0.75
+anchor_bottom = 0.0111111
+grow_horizontal = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme = SubResource("2")
+script = ExtResource("2")
+metadata/_edit_use_anchors_ = true
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 24.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="HBox" type="HBoxContainer" parent="ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 20

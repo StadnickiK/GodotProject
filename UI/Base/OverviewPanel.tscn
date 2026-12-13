@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dhh5y2rxq0xdg"]
+
+[ext_resource type="Script" uid="uid://cukqg02tj0ic2" path="res://UI/Base/OverviewPanel.cs" id="2"]
+
+[node name="OverviewPanel" type="VBoxContainer" unique_id=413998244]
+offset_top = 46.0
+offset_right = 150.0
+offset_bottom = 272.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2")
+
+[node name="Options" type="HBoxContainer" parent="." unique_id=26934999]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="Options" unique_id=759809748]
+layout_mode = 2
+text = "Button1"
+
+[node name="Button2" type="Button" parent="Options" unique_id=573722160]
+layout_mode = 2
+text = "Button1"

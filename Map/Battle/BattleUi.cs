@@ -45,4 +45,9 @@ public partial class BattleUi : Control
     {
         ConfirmPanel.Hide();
     }
+
+    void _On_UiThemeChanged(Theme theme, float scale)
+    {
+        Theme = theme;
+    }
 }

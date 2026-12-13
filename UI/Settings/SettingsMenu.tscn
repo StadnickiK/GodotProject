@@ -1,0 +1,152 @@
+[gd_scene format=3 uid="uid://dgbjk8o6kq6rw"]
+
+[ext_resource type="Theme" uid="uid://dxnvitw83jcdi" path="res://config/themes/settings_3840x2160.tres" id="1_40bx1"]
+[ext_resource type="Script" uid="uid://dmle8ekausadx" path="res://UI/Settings/SettingsMenu.cs" id="1_settings_menu"]
+[ext_resource type="Script" uid="uid://dqleqhs7vtkmr" path="res://UI/Settings/AudioSettings.cs" id="2_audio_settings"]
+[ext_resource type="Script" uid="uid://7tesqtaesf2d" path="res://UI/Settings/VideoSettings.cs" id="3_video_settings"]
+[ext_resource type="Script" uid="uid://dpd44c8u8t77o" path="res://UI/Settings/KeyBindingsSettings.cs" id="4_key_bindings_settings"]
+[ext_resource type="PackedScene" path="res://UI/Settings/SettingsDropdown.tscn" id="5_settings_dropdown"]
+
+[node name="SettingsMenu" type="Control" unique_id=1103839456]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_40bx1")
+script = ExtResource("1_settings_menu")
+metadata/_edit_use_anchors_ = true
+
+[node name="Background" type="ColorRect" parent="." unique_id=406645695]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.1, 0.94)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=128475118]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1472.0
+offset_top = -756.0
+offset_right = 1472.0
+offset_bottom = 756.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer" unique_id=1224622942]
+custom_minimum_size = Vector2(680, 420)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="CenterContainer/Panel" unique_id=75429766]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Content" unique_id=425995239]
+layout_mode = 2
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="CenterContainer/Panel/Content" unique_id=1653961463]
+layout_mode = 2
+
+[node name="Tabs" type="TabContainer" parent="CenterContainer/Panel/Content" unique_id=798099676]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Audio" type="VBoxContainer" parent="CenterContainer/Panel/Content/Tabs" unique_id=93726802]
+layout_mode = 2
+theme_override_constants/separation = 12
+script = ExtResource("2_audio_settings")
+metadata/_tab_index = 0
+
+[node name="VolumeLabel" type="Label" parent="CenterContainer/Panel/Content/Tabs/Audio" unique_id=432742802]
+layout_mode = 2
+text = "Master volume"
+
+[node name="VolumeRow" type="HBoxContainer" parent="CenterContainer/Panel/Content/Tabs/Audio" unique_id=1267512220]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VolumeSlider" type="HSlider" parent="CenterContainer/Panel/Content/Tabs/Audio/VolumeRow" unique_id=1093225807]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+rounded = true
+ticks_on_borders = true
+
+[node name="ResetVolumeButton" type="Button" parent="CenterContainer/Panel/Content/Tabs/Audio/VolumeRow" unique_id=383462905]
+layout_mode = 2
+text = "Reset"
+
+[node name="Video" type="VBoxContainer" parent="CenterContainer/Panel/Content/Tabs" unique_id=573940019]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+script = ExtResource("3_video_settings")
+metadata/_tab_index = 1
+
+[node name="DisplayModeSetting" parent="CenterContainer/Panel/Content/Tabs/Video" unique_id=1946017193 instance=ExtResource("5_settings_dropdown")]
+LabelText = "Window mode"
+
+[node name="ResolutionSetting" parent="CenterContainer/Panel/Content/Tabs/Video" unique_id=1771816927 instance=ExtResource("5_settings_dropdown")]
+LabelText = "Resolution"
+
+[node name="ThemeSetting" parent="CenterContainer/Panel/Content/Tabs/Video" unique_id=1715335251 instance=ExtResource("5_settings_dropdown")]
+LabelText = "UI theme"
+
+[node name="ActiveThemeLabel" type="Label" parent="CenterContainer/Panel/Content/Tabs/Video" unique_id=291403897]
+layout_mode = 2
+text = "Active UI theme: 3840 x 2160 (4K)"
+
+[node name="Key Bindings" type="VBoxContainer" parent="CenterContainer/Panel/Content/Tabs" unique_id=1195473900]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+script = ExtResource("4_key_bindings_settings")
+metadata/_tab_index = 2
+
+[node name="BindingsList" type="VBoxContainer" parent="CenterContainer/Panel/Content/Tabs/Key Bindings" unique_id=1929350623]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Buttons" type="HBoxContainer" parent="CenterContainer/Panel/Content" unique_id=1471666123]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CloseButton" type="Button" parent="CenterContainer/Panel/Content/Buttons" unique_id=1804225644]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Close"
+
+[node name="ResetButton" type="Button" parent="CenterContainer/Panel/Content/Buttons" unique_id=962498489]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset to defaults"
+
+[node name="SaveButton" type="Button" parent="CenterContainer/Panel/Content/Buttons" unique_id=1673062739]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "Save"
+
+[node name="ResetConfirmDialog" type="ConfirmationDialog" parent="." unique_id=932601971]
+unique_name_in_owner = true
+title = "Reset settings?"
+ok_button_text = "Reset"
+dialog_text = "Reset all settings to their defaults?"

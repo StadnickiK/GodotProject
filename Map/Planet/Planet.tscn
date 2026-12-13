@@ -1,7 +1,7 @@
-[gd_scene load_steps=19 format=3 uid="uid://dufp5i1gb2nls"]
+[gd_scene format=3 uid="uid://dufp5i1gb2nls"]
 
 [ext_resource type="Script" uid="uid://bjxlbphmllo8f" path="res://Map/Planet/Planet.cs" id="1"]
-[ext_resource type="PackedScene" uid="uid://brjomq8ccfjka" path="res://UI/MapName3D.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://brjomq8ccfjka" path="res://UI/Base/MapName3D.tscn" id="3"]
 [ext_resource type="Script" uid="uid://bcf05ukffighv" path="res://Map/Planet/Populations.cs" id="5"]
 [ext_resource type="PackedScene" uid="uid://lnnpy38q0r1f" path="res://PlanetMesh.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://yl8cdcu0qwep" path="res://Map/Planet/Population.tscn" id="7"]
@@ -10,7 +10,7 @@
 [ext_resource type="Script" uid="uid://cbugmctr4xjbw" path="res://Map/BuildingManager.cs" id="9_tnti5"]
 [ext_resource type="PackedScene" uid="uid://orskboynr3eu" path="res://Units/VisibilityConroller.tscn" id="10_gmh37"]
 [ext_resource type="PackedScene" uid="uid://dkcnoybahr1p" path="res://Units/Base/VisionComponent.tscn" id="11_wx722"]
-[ext_resource type="PackedScene" uid="uid://bwcjlw47wuri0" path="res://UI/planet_info_label3D.tscn" id="12_b2ouf"]
+[ext_resource type="PackedScene" uid="uid://bwcjlw47wuri0" path="res://UI/Planet/planet_info_label3D.tscn" id="12_b2ouf"]
 [ext_resource type="PackedScene" uid="uid://davhcatexq1x2" path="res://Units/Base/unit_controller.tscn" id="12_w1uo4"]
 [ext_resource type="Script" uid="uid://1ecj3d65kini" path="res://Map/Planet/RecruitmentManager.cs" id="13_wkd45"]
 [ext_resource type="Script" uid="uid://bryw8j4ijbygc" path="res://Units/Base/ControllerComponent.cs" id="15_0oqpn"]

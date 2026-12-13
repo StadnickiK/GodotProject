@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://cotigyio4cdaf" path="res://World/World.cs" id="5"]
 [ext_resource type="PackedScene" uid="uid://bfu8bv1603x1g" path="res://StaticGround.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://bf72ubck6a7kc" path="res://UI/Debug/Text3.tscn" id="7_eue43"]
-[ext_resource type="PackedScene" uid="uid://j71w4i837oot" path="res://UI/FreeCamera.tscn" id="11_v0w7q"]
+[ext_resource type="PackedScene" uid="uid://j71w4i837oot" path="res://UI/Camera/FreeCamera.tscn" id="11_v0w7q"]
 [ext_resource type="PackedScene" uid="uid://bqxom23btjo2r" path="res://Menu/Menu.tscn" id="12_l2bp3"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_l2bp3"]
@@ -37,8 +37,6 @@ process_mode = 1
 [node name="Ground" parent="." unique_id=1842535107 instance=ExtResource("6")]
 process_mode = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-collision_layer = 0
-input_ray_pickable = false
 monitoring = true
 monitorable = true
 

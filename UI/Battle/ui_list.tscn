@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://kkoi2pl0hyia"]
 
 [ext_resource type="Script" uid="uid://cm1gg20m80f4m" path="res://UI/Battle/UI_List.cs" id="1_2ev7s"]
-[ext_resource type="PackedScene" uid="uid://4h88d7nq7l62" path="res://UI/build_menu_scroll.tscn" id="2_6bon8"]
+[ext_resource type="PackedScene" uid="uid://4h88d7nq7l62" path="res://UI/Building/build_menu_scroll.tscn" id="2_6bon8"]
 
 [node name="OnlineCampaignList" type="MarginContainer" unique_id=1444263606]
 size_flags_vertical = 3

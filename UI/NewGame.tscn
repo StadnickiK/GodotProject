@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://cth8qdcx4tb8j"]
+[gd_scene format=3 uid="uid://cth8qdcx4tb8j"]
 
-[ext_resource type="Script" uid="uid://b85ixiywt7sod" path="res://UI/MenuPanel.cs" id="1_wjlhw"]
-[ext_resource type="PackedScene" uid="uid://dh2130j8vd8pv" path="res://UI/ValueSlider.tscn" id="3"]
-[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Header.tscn" id="3_g7dt8"]
+[ext_resource type="Script" uid="uid://b85ixiywt7sod" path="res://UI/Base/MenuPanel.cs" id="1_wjlhw"]
+[ext_resource type="PackedScene" uid="uid://dh2130j8vd8pv" path="res://UI/Base/ValueSlider.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://csudfi7npqyku" path="res://UI/Base/Header.tscn" id="3_g7dt8"]
 
-[node name="NewGame" type="Panel"]
+[node name="NewGame" type="Panel" unique_id=130916339]
 anchors_preset = -1
 anchor_left = 0.3640625
 anchor_top = 0.2851852
@@ -17,7 +17,7 @@ script = ExtResource("1_wjlhw")
 ValueSliderPath = "uid://dh2130j8vd8pv"
 metadata/_edit_use_anchors_ = true
 
-[node name="Scroll" type="ScrollContainer" parent="."]
+[node name="Scroll" type="ScrollContainer" parent="." unique_id=1031442354]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,25 +27,25 @@ grow_vertical = 2
 size_flags_horizontal = 4
 metadata/_edit_use_anchors_ = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Scroll"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Scroll" unique_id=414071196]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Header" parent="Scroll/VBoxContainer" instance=ExtResource("3_g7dt8")]
+[node name="Header" parent="Scroll/VBoxContainer" unique_id=2106110629 instance=ExtResource("3_g7dt8")]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Scroll/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Scroll/VBoxContainer" unique_id=2016457945]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ValueContainer" type="VBoxContainer" parent="Scroll/VBoxContainer/VBoxContainer"]
+[node name="ValueContainer" type="VBoxContainer" parent="Scroll/VBoxContainer/VBoxContainer" unique_id=1173895605]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 5
 
-[node name="StarSystems" parent="Scroll/VBoxContainer/VBoxContainer/ValueContainer" instance=ExtResource("3")]
+[node name="StarSystems" parent="Scroll/VBoxContainer/VBoxContainer/ValueContainer" unique_id=456443045 instance=ExtResource("3")]
 layout_mode = 2
 tooltip_text = "Number of Star Systems."
 mouse_filter = 0
@@ -54,7 +54,7 @@ ValueName = "Systems"
 _minValue = 1
 _maxValue = 60
 
-[node name="Players" parent="Scroll/VBoxContainer/VBoxContainer/ValueContainer" instance=ExtResource("3")]
+[node name="Players" parent="Scroll/VBoxContainer/VBoxContainer/ValueContainer" unique_id=983556174 instance=ExtResource("3")]
 layout_mode = 2
 tooltip_text = "Number of players."
 mouse_filter = 0
@@ -63,7 +63,7 @@ ValueName = "Players"
 _minValue = 1
 _maxValue = 50
 
-[node name="Seed" parent="Scroll/VBoxContainer/VBoxContainer/ValueContainer" instance=ExtResource("3")]
+[node name="Seed" parent="Scroll/VBoxContainer/VBoxContainer/ValueContainer" unique_id=1475978024 instance=ExtResource("3")]
 layout_mode = 2
 tooltip_text = "Number of players."
 mouse_filter = 0
@@ -76,22 +76,22 @@ AllowLesser = true
 ShowSlider = false
 CurrentValue = -1991794247
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Scroll/VBoxContainer/VBoxContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Scroll/VBoxContainer/VBoxContainer" unique_id=1653096684]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Resources" type="GridContainer" parent="Scroll/VBoxContainer/VBoxContainer/ScrollContainer"]
+[node name="Resources" type="GridContainer" parent="Scroll/VBoxContainer/VBoxContainer/ScrollContainer" unique_id=1321066623]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 columns = 2
 
-[node name="ConfirmButton" type="HBoxContainer" parent="Scroll/VBoxContainer/VBoxContainer"]
+[node name="ConfirmButton" type="HBoxContainer" parent="Scroll/VBoxContainer/VBoxContainer" unique_id=542524750]
 layout_mode = 2
 size_flags_horizontal = 3
 alignment = 2
 
-[node name="Confirm" type="Button" parent="Scroll/VBoxContainer/VBoxContainer/ConfirmButton"]
+[node name="Confirm" type="Button" parent="Scroll/VBoxContainer/VBoxContainer/ConfirmButton" unique_id=727027598]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Start"

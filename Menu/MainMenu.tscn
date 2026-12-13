@@ -6,7 +6,8 @@
 [ext_resource type="Script" uid="uid://dskq2wrugl1ab" path="res://Menu/MainMenu.cs" id="4"]
 [ext_resource type="Theme" uid="uid://herq15xa5tcn" path="res://Themes/Main_Menu_theme.tres" id="5"]
 [ext_resource type="PackedScene" uid="uid://ra2e45icexeu" path="res://UI/Battle/custom_batttle_menu.tscn" id="5_biqin"]
-[ext_resource type="PackedScene" uid="uid://dnqmsi0ikglji" path="res://UI/Battle/multiplayer_menu.tscn" id="6_um3lu"]
+[ext_resource type="PackedScene" uid="uid://dnqmsi0ikglji" path="res://UI/MultiplayerMenus/multiplayer_menu.tscn" id="6_um3lu"]
+[ext_resource type="PackedScene" uid="uid://dgbjk8o6kq6rw" path="res://UI/Settings/SettingsMenu.tscn" id="7_sfxdn"]
 
 [node name="MainMenu" type="Control" unique_id=1893332536]
 custom_minimum_size = Vector2(120, 133)
@@ -66,6 +67,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "Multiplayer"
 
+[node name="Settings" type="Button" parent="Menu" unique_id=1408562909]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Settings"
+
 [node name="Exit" type="Button" parent="Menu" unique_id=1032893802]
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
@@ -84,8 +90,13 @@ layout_mode = 1
 visible = false
 layout_mode = 1
 
+[node name="SettingsMenu" parent="." unique_id=1103839456 instance=ExtResource("7_sfxdn")]
+visible = false
+layout_mode = 1
+
 [node name="Background" parent="." unique_id=303753416 instance=ExtResource("1")]
 
 [connection signal="button_up" from="Menu/NewGame" to="." method="_on_NewGame_button_up"]
 [connection signal="button_up" from="Menu/Multiplayer" to="." method="_on_multiplayer_button_up"]
+[connection signal="button_up" from="Menu/Settings" to="." method="_on_settings_button_up"]
 [connection signal="button_up" from="Menu/Exit" to="Menu/Exit" method="_on_Exit_button_up"]

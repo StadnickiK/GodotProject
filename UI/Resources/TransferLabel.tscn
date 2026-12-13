@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://b003alrq5y4i1"]
+
+[ext_resource type="Script" uid="uid://dony6k6l385xy" path="res://UI/Resources/TransferLabel.cs" id="1"]
+
+[node name="TransferLabel" type="HBoxContainer" unique_id=1543431705]
+custom_minimum_size = Vector2(480, 22)
+offset_right = 480.0
+offset_bottom = 24.0
+size_flags_horizontal = 3
+script = ExtResource("1")
+
+[node name="LeftText" type="Label" parent="." unique_id=1776726637]
+layout_mode = 2
+text = "Resource 0 : 1000000"
+
+[node name="FastLeft" type="Button" parent="." unique_id=1882910840]
+layout_mode = 2
+text = "<<"
+
+[node name="Left" type="Button" parent="." unique_id=961912569]
+layout_mode = 2
+text = "<"
+
+[node name="Control" type="Control" parent="." unique_id=774841662]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="NumInput" type="SpinBox" parent="Control" unique_id=1329814773]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -37.0
+offset_top = -12.0
+offset_right = 37.0
+offset_bottom = 12.0
+
+[node name="Right" type="Button" parent="." unique_id=1232878658]
+layout_mode = 2
+size_flags_horizontal = 8
+text = ">"
+
+[node name="FastRight" type="Button" parent="." unique_id=615323161]
+layout_mode = 2
+text = ">>"
+
+[node name="RightText" type="Label" parent="." unique_id=761249797]
+layout_mode = 2
+text = "Resource 0 : 1000000"
+
+[connection signal="button_up" from="FastLeft" to="." method="_on_FastLeft_button_up"]
+[connection signal="button_up" from="Left" to="." method="_on_Left_button_up"]
+[connection signal="button_up" from="Right" to="." method="_on_Right_button_up"]
+[connection signal="button_up" from="FastRight" to="." method="_on_FastRight_button_up"]

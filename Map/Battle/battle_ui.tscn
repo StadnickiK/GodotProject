@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bqfm6cf66f6b4"]
 
 [ext_resource type="Script" uid="uid://ye6khi6qkk28" path="res://Map/Battle/BattleUi.cs" id="1_dukux"]
-[ext_resource type="PackedScene" uid="uid://dkw0uv5rxi6sc" path="res://UI/BuildingInterface.tscn" id="2_rc8m1"]
-[ext_resource type="PackedScene" uid="uid://ng20bm5m0wo" path="res://UI/army_view.tscn" id="3_7qeny"]
+[ext_resource type="PackedScene" uid="uid://dkw0uv5rxi6sc" path="res://UI/Building/BuildingInterface.tscn" id="2_rc8m1"]
+[ext_resource type="PackedScene" uid="uid://ng20bm5m0wo" path="res://UI/Army/army_view.tscn" id="3_7qeny"]
 
 [node name="BattleUI" type="Control" unique_id=1427695007]
 layout_mode = 3
